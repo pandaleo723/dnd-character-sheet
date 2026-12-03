@@ -76,7 +76,7 @@ textarea { resize: none; display: block; height: 100%; font-size: 9.5pt; line-he
 .props { flex: 1; }
 .props .hd { display: grid; grid-template-columns: 1fr 1fr; padding: 1mm 2mm; border-bottom: 1px solid var(--ink); }
 .props .hd span:last-child { text-align: center; }
-.ab { flex: 1; display: grid; grid-template-columns: 19mm 16mm 1fr; border-bottom: 1px solid var(--ink); min-height: 0; }
+.ab { flex: 1; display: grid; grid-template-columns: 18mm 18.5mm 1fr; border-bottom: 1px solid var(--ink); min-height: 0; }
 .ab:last-child { border-bottom: 0; }
 .score { position: relative; border-right: 1px solid var(--ink); padding: .8mm 1mm; }
 .score .num { font-size: 22pt; height: 11mm; padding: 0; width: 11mm; text-align: center; margin-top: 1mm; }
@@ -173,8 +173,36 @@ table { border-collapse: collapse; width: 100%; }
 .inv .att > div { flex: 1; display: grid; grid-template-columns: 1fr 1.6fr; }
 .inv .att textarea { font-size: 8pt; }
 
+/* spell cards (pages 2 & 3) */
+.spells.cards {
+  flex: 1; min-height: 0; padding: 2mm; display: grid; gap: 2.5mm;
+  grid-template-columns: repeat(var(--cols), 1fr); grid-template-rows: repeat(var(--rows), 1fr);
+}
+.card {
+  border: var(--line) solid var(--ink); border-radius: 1.5mm; overflow: hidden; min-height: 0;
+  display: flex; flex-direction: column;
+}
+.card .ch {
+  background: #333; display: flex; align-items: center; gap: 1mm; padding: 1mm 1.2mm;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.card .lv {
+  flex: none; width: 7mm; height: 7mm; border-radius: 50%; background: #fff;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1;
+}
+.card .lv span { font-size: 4.5pt; color: var(--lab); }
+.card .lv input { font-size: 9pt; text-align: center; padding: 0; height: 3.8mm; }
+.card .nm { color: #fff; font-size: 11pt; }
+.card .nm:focus { background: #555; }
+.card .dot { border-color: #fff; }
+.card .dot:checked { background: #fff; }
+.card .pr { display: flex; align-items: baseline; gap: 1mm; margin: 0 1.5mm; height: 5mm; border-bottom: 1px solid #999; }
+.card .pr span { font-size: 5.5pt; font-weight: bold; color: var(--lab); text-transform: uppercase; white-space: nowrap; }
+.card .pr input { font-size: 9.5pt; }
+.card textarea { flex: 1; min-height: 0; font-size: 8.5pt; padding: 1mm 1.5mm; }
+
 /* spell list (pages 2 & 3) */
-.spells { flex: 1; display: flex; flex-direction: column; padding: 0 2mm 2mm; min-height: 0; }
+.spells.list { flex: 1; display: none; flex-direction: column; padding: 0 2mm 2mm; min-height: 0; }
 .sp {
   flex: 1; display: grid; grid-template-columns: 3mm 5.5mm 27mm 13mm 13mm 22mm 1fr;
   grid-template-rows: 1fr auto; column-gap: .8mm; align-content: end; align-items: end;
@@ -186,6 +214,27 @@ table { border-collapse: collapse; width: 100%; }
 .sp.head { flex: none; align-items: end; padding: 1mm 0 .3mm; }
 .sp.head span { font-size: 5.8pt; color: var(--lab); text-align: center; border-bottom: 1px solid #444; }
 
+/* view option (screen only) */
+body:has(#sv-list:checked) .spells.cards { display: none; }
+body:has(#sv-list:checked) .spells.list { display: flex; }
+.view-opt {
+  position: fixed; top: 3mm; right: 3mm; z-index: 10; display: flex; gap: 3mm;
+  background: #fff; border-radius: 2mm; padding: 1.5mm 3mm; box-shadow: 0 1px 6px #0005; font-size: 9pt;
+}
+.view-opt label { cursor: pointer; display: flex; align-items: center; gap: 1mm; white-space: nowrap; }
+.view-opt input { width: auto; margin: 0; }
+@media print { .view-opt { display: none; } }
+
 /* ---------- PAGE 3 ---------- */
 .p3 { grid-template-rows: 1fr; }
 .inv .coins label { display: flex; flex-direction: column; align-items: center; }
+
+/* proficiency toggle (added by app.js): empty = none, filled = proficient, ringed = expertise */
+.pf {
+  flex: none; width: 2.6mm; height: 2.6mm; padding: 0; border: 1px solid var(--ink); border-radius: 50%;
+  background: #fff; cursor: pointer; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.pf[data-p="1"] { background: var(--ink); }
+.pf[data-p="2"] { background: var(--ink); box-shadow: 0 0 0 .5mm #fff, 0 0 0 .8mm var(--ink); }
+.line { gap: .6mm; }
+.score .lab { font-size: 5.6pt; letter-spacing: 0; }

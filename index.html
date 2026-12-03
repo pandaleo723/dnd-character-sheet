@@ -7,8 +7,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
 </head>
 <body>
+
+<!-- view option: screen only, not part of the sheet -->
+<div class="view-opt" role="radiogroup" aria-label="Spell layout">
+  <label><input type="radio" name="spellview" id="sv-cards" checked> Spell cards</label>
+  <label><input type="radio" name="spellview" id="sv-list"> Spell list</label>
+</div>
 
 <!-- ================= PAGE 1 ================= -->
 <section class="page p1">
@@ -31,32 +38,32 @@
     <div class="box props">
       <div class="hd"><span class="lab">Properties</span><span class="lab">Skills</span></div>
       <div class="ab">
-        <div class="score"><span class="lab">Strength</span><input class="num" aria-label="Strength score"><input class="mod" aria-label="Strength modifier"></div>
+        <div class="score"><span class="lab">Strength</span><input class="num" aria-label="Strength modifier"><input class="mod" aria-label="Strength score"></div>
         <div class="sv"><div class="line"><input class="u" aria-label="Strength saving throw"><span>Saving</span></div></div>
         <div class="sk"><div class="line"><input class="u" aria-label="Athletics"><span>Athletics</span></div></div>
       </div>
       <div class="ab">
-        <div class="score"><span class="lab">Dexterity</span><input class="num" aria-label="Dexterity score"><input class="mod" aria-label="Dexterity modifier"></div>
+        <div class="score"><span class="lab">Dexterity</span><input class="num" aria-label="Dexterity modifier"><input class="mod" aria-label="Dexterity score"></div>
         <div class="sv"><div class="line"><input class="u" aria-label="Dexterity saving throw"><span>Saving</span></div></div>
         <div class="sk"><div class="line"><input class="u" aria-label="Acrobatics"><span>Acrobatics</span></div><div class="line"><input class="u" aria-label="Sleight of Hand"><span>Sleight of Hand</span></div><div class="line"><input class="u" aria-label="Stealth"><span>Stealth</span></div></div>
       </div>
       <div class="ab">
-        <div class="score"><span class="lab">Constitution</span><input class="num" aria-label="Constitution score"><input class="mod" aria-label="Constitution modifier"></div>
+        <div class="score"><span class="lab">Constitution</span><input class="num" aria-label="Constitution modifier"><input class="mod" aria-label="Constitution score"></div>
         <div class="sv"><div class="line"><input class="u" aria-label="Constitution saving throw"><span>Saving</span></div></div>
         <div class="sk"></div>
       </div>
       <div class="ab">
-        <div class="score"><span class="lab">Intelligence</span><input class="num" aria-label="Intelligence score"><input class="mod" aria-label="Intelligence modifier"></div>
+        <div class="score"><span class="lab">Intelligence</span><input class="num" aria-label="Intelligence modifier"><input class="mod" aria-label="Intelligence score"></div>
         <div class="sv"><div class="line"><input class="u" aria-label="Intelligence saving throw"><span>Saving</span></div></div>
         <div class="sk"><div class="line"><input class="u" aria-label="Arcana"><span>Arcana</span></div><div class="line"><input class="u" aria-label="History"><span>History</span></div><div class="line"><input class="u" aria-label="Investigation"><span>Investigation</span></div><div class="line"><input class="u" aria-label="Nature"><span>Nature</span></div><div class="line"><input class="u" aria-label="Religion"><span>Religion</span></div></div>
       </div>
       <div class="ab">
-        <div class="score"><span class="lab">Wisdom</span><input class="num" aria-label="Wisdom score"><input class="mod" aria-label="Wisdom modifier"></div>
+        <div class="score"><span class="lab">Wisdom</span><input class="num" aria-label="Wisdom modifier"><input class="mod" aria-label="Wisdom score"></div>
         <div class="sv"><div class="line"><input class="u" aria-label="Wisdom saving throw"><span>Saving</span></div></div>
         <div class="sk"><div class="line"><input class="u" aria-label="Animal Handling"><span>Animal Handling</span></div><div class="line"><input class="u" aria-label="Insight"><span>Insight</span></div><div class="line"><input class="u" aria-label="Medicine"><span>Medicine</span></div><div class="line"><input class="u" aria-label="Perception"><span>Perception</span></div><div class="line"><input class="u" aria-label="Survival"><span>Survival</span></div></div>
       </div>
       <div class="ab">
-        <div class="score"><span class="lab">Charisma</span><input class="num" aria-label="Charisma score"><input class="mod" aria-label="Charisma modifier"></div>
+        <div class="score"><span class="lab">Charisma</span><input class="num" aria-label="Charisma modifier"><input class="mod" aria-label="Charisma score"></div>
         <div class="sv"><div class="line"><input class="u" aria-label="Charisma saving throw"><span>Saving</span></div></div>
         <div class="sk"><div class="line"><input class="u" aria-label="Deception"><span>Deception</span></div><div class="line"><input class="u" aria-label="Intimidation"><span>Intimidation</span></div><div class="line"><input class="u" aria-label="Performance"><span>Performance</span></div><div class="line"><input class="u" aria-label="Persuasion"><span>Persuasion</span></div></div>
       </div>
@@ -197,16 +204,60 @@
     </div>
     <div class="box">
       <h3>Spell</h3>
-      <div class="spells">
+      <div class="spells cards" style="--cols:3;--rows:2">
+        <div class="card">
+          <div class="ch"><label class="lv"><span>LV</span><input aria-label="Spell card 1 level"></label><input class="nm" aria-label="Spell card 1 name"><input type="checkbox" class="circ dot" aria-label="Spell card 1 marker"></div>
+          <div class="pr"><span>Casting time</span><input aria-label="Spell card 1 casting time"></div>
+          <div class="pr"><span>Range</span><input aria-label="Spell card 1 range"></div>
+          <div class="pr"><span>Components</span><input aria-label="Spell card 1 components"></div>
+          <textarea aria-label="Spell card 1 description"></textarea>
+        </div>
+        <div class="card">
+          <div class="ch"><label class="lv"><span>LV</span><input aria-label="Spell card 2 level"></label><input class="nm" aria-label="Spell card 2 name"><input type="checkbox" class="circ dot" aria-label="Spell card 2 marker"></div>
+          <div class="pr"><span>Casting time</span><input aria-label="Spell card 2 casting time"></div>
+          <div class="pr"><span>Range</span><input aria-label="Spell card 2 range"></div>
+          <div class="pr"><span>Components</span><input aria-label="Spell card 2 components"></div>
+          <textarea aria-label="Spell card 2 description"></textarea>
+        </div>
+        <div class="card">
+          <div class="ch"><label class="lv"><span>LV</span><input aria-label="Spell card 3 level"></label><input class="nm" aria-label="Spell card 3 name"><input type="checkbox" class="circ dot" aria-label="Spell card 3 marker"></div>
+          <div class="pr"><span>Casting time</span><input aria-label="Spell card 3 casting time"></div>
+          <div class="pr"><span>Range</span><input aria-label="Spell card 3 range"></div>
+          <div class="pr"><span>Components</span><input aria-label="Spell card 3 components"></div>
+          <textarea aria-label="Spell card 3 description"></textarea>
+        </div>
+        <div class="card">
+          <div class="ch"><label class="lv"><span>LV</span><input aria-label="Spell card 4 level"></label><input class="nm" aria-label="Spell card 4 name"><input type="checkbox" class="circ dot" aria-label="Spell card 4 marker"></div>
+          <div class="pr"><span>Casting time</span><input aria-label="Spell card 4 casting time"></div>
+          <div class="pr"><span>Range</span><input aria-label="Spell card 4 range"></div>
+          <div class="pr"><span>Components</span><input aria-label="Spell card 4 components"></div>
+          <textarea aria-label="Spell card 4 description"></textarea>
+        </div>
+        <div class="card">
+          <div class="ch"><label class="lv"><span>LV</span><input aria-label="Spell card 5 level"></label><input class="nm" aria-label="Spell card 5 name"><input type="checkbox" class="circ dot" aria-label="Spell card 5 marker"></div>
+          <div class="pr"><span>Casting time</span><input aria-label="Spell card 5 casting time"></div>
+          <div class="pr"><span>Range</span><input aria-label="Spell card 5 range"></div>
+          <div class="pr"><span>Components</span><input aria-label="Spell card 5 components"></div>
+          <textarea aria-label="Spell card 5 description"></textarea>
+        </div>
+        <div class="card">
+          <div class="ch"><label class="lv"><span>LV</span><input aria-label="Spell card 6 level"></label><input class="nm" aria-label="Spell card 6 name"><input type="checkbox" class="circ dot" aria-label="Spell card 6 marker"></div>
+          <div class="pr"><span>Casting time</span><input aria-label="Spell card 6 casting time"></div>
+          <div class="pr"><span>Range</span><input aria-label="Spell card 6 range"></div>
+          <div class="pr"><span>Components</span><input aria-label="Spell card 6 components"></div>
+          <textarea aria-label="Spell card 6 description"></textarea>
+        </div>
+      </div>
+      <div class="spells list">
         <div class="sp head"><span></span><span>LV</span><span>Name</span><span>Casting time</span><span>Range</span><span>Components</span><span>Remark</span></div>
-        <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell 1 marker"><input class="c" aria-label="Spell 1 level"><input class="c" aria-label="Spell 1 name"><input class="c" aria-label="Spell 1 casting time"><input class="c" aria-label="Spell 1 range"><input class="c" aria-label="Spell 1 components"><input class="c" aria-label="Spell 1 remark"><input class="note" aria-label="Spell 1 details"></div>
-        <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell 2 marker"><input class="c" aria-label="Spell 2 level"><input class="c" aria-label="Spell 2 name"><input class="c" aria-label="Spell 2 casting time"><input class="c" aria-label="Spell 2 range"><input class="c" aria-label="Spell 2 components"><input class="c" aria-label="Spell 2 remark"><input class="note" aria-label="Spell 2 details"></div>
-        <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell 3 marker"><input class="c" aria-label="Spell 3 level"><input class="c" aria-label="Spell 3 name"><input class="c" aria-label="Spell 3 casting time"><input class="c" aria-label="Spell 3 range"><input class="c" aria-label="Spell 3 components"><input class="c" aria-label="Spell 3 remark"><input class="note" aria-label="Spell 3 details"></div>
-        <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell 4 marker"><input class="c" aria-label="Spell 4 level"><input class="c" aria-label="Spell 4 name"><input class="c" aria-label="Spell 4 casting time"><input class="c" aria-label="Spell 4 range"><input class="c" aria-label="Spell 4 components"><input class="c" aria-label="Spell 4 remark"><input class="note" aria-label="Spell 4 details"></div>
-        <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell 5 marker"><input class="c" aria-label="Spell 5 level"><input class="c" aria-label="Spell 5 name"><input class="c" aria-label="Spell 5 casting time"><input class="c" aria-label="Spell 5 range"><input class="c" aria-label="Spell 5 components"><input class="c" aria-label="Spell 5 remark"><input class="note" aria-label="Spell 5 details"></div>
-        <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell 6 marker"><input class="c" aria-label="Spell 6 level"><input class="c" aria-label="Spell 6 name"><input class="c" aria-label="Spell 6 casting time"><input class="c" aria-label="Spell 6 range"><input class="c" aria-label="Spell 6 components"><input class="c" aria-label="Spell 6 remark"><input class="note" aria-label="Spell 6 details"></div>
-        <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell 7 marker"><input class="c" aria-label="Spell 7 level"><input class="c" aria-label="Spell 7 name"><input class="c" aria-label="Spell 7 casting time"><input class="c" aria-label="Spell 7 range"><input class="c" aria-label="Spell 7 components"><input class="c" aria-label="Spell 7 remark"><input class="note" aria-label="Spell 7 details"></div>
-        <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell 8 marker"><input class="c" aria-label="Spell 8 level"><input class="c" aria-label="Spell 8 name"><input class="c" aria-label="Spell 8 casting time"><input class="c" aria-label="Spell 8 range"><input class="c" aria-label="Spell 8 components"><input class="c" aria-label="Spell 8 remark"><input class="note" aria-label="Spell 8 details"></div>
+        <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell list 1 marker"><input class="c" aria-label="Spell list 1 level"><input class="c" aria-label="Spell list 1 name"><input class="c" aria-label="Spell list 1 casting time"><input class="c" aria-label="Spell list 1 range"><input class="c" aria-label="Spell list 1 components"><input class="c" aria-label="Spell list 1 remark"><input class="note" aria-label="Spell list 1 details"></div>
+        <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell list 2 marker"><input class="c" aria-label="Spell list 2 level"><input class="c" aria-label="Spell list 2 name"><input class="c" aria-label="Spell list 2 casting time"><input class="c" aria-label="Spell list 2 range"><input class="c" aria-label="Spell list 2 components"><input class="c" aria-label="Spell list 2 remark"><input class="note" aria-label="Spell list 2 details"></div>
+        <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell list 3 marker"><input class="c" aria-label="Spell list 3 level"><input class="c" aria-label="Spell list 3 name"><input class="c" aria-label="Spell list 3 casting time"><input class="c" aria-label="Spell list 3 range"><input class="c" aria-label="Spell list 3 components"><input class="c" aria-label="Spell list 3 remark"><input class="note" aria-label="Spell list 3 details"></div>
+        <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell list 4 marker"><input class="c" aria-label="Spell list 4 level"><input class="c" aria-label="Spell list 4 name"><input class="c" aria-label="Spell list 4 casting time"><input class="c" aria-label="Spell list 4 range"><input class="c" aria-label="Spell list 4 components"><input class="c" aria-label="Spell list 4 remark"><input class="note" aria-label="Spell list 4 details"></div>
+        <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell list 5 marker"><input class="c" aria-label="Spell list 5 level"><input class="c" aria-label="Spell list 5 name"><input class="c" aria-label="Spell list 5 casting time"><input class="c" aria-label="Spell list 5 range"><input class="c" aria-label="Spell list 5 components"><input class="c" aria-label="Spell list 5 remark"><input class="note" aria-label="Spell list 5 details"></div>
+        <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell list 6 marker"><input class="c" aria-label="Spell list 6 level"><input class="c" aria-label="Spell list 6 name"><input class="c" aria-label="Spell list 6 casting time"><input class="c" aria-label="Spell list 6 range"><input class="c" aria-label="Spell list 6 components"><input class="c" aria-label="Spell list 6 remark"><input class="note" aria-label="Spell list 6 details"></div>
+        <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell list 7 marker"><input class="c" aria-label="Spell list 7 level"><input class="c" aria-label="Spell list 7 name"><input class="c" aria-label="Spell list 7 casting time"><input class="c" aria-label="Spell list 7 range"><input class="c" aria-label="Spell list 7 components"><input class="c" aria-label="Spell list 7 remark"><input class="note" aria-label="Spell list 7 details"></div>
+        <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell list 8 marker"><input class="c" aria-label="Spell list 8 level"><input class="c" aria-label="Spell list 8 name"><input class="c" aria-label="Spell list 8 casting time"><input class="c" aria-label="Spell list 8 range"><input class="c" aria-label="Spell list 8 components"><input class="c" aria-label="Spell list 8 remark"><input class="note" aria-label="Spell list 8 details"></div>
       </div>
     </div>
   </div>
@@ -216,32 +267,174 @@
 <section class="page p3">
   <div class="box">
     <h3>Spell</h3>
-    <div class="spells">
+    <div class="spells cards" style="--cols:4;--rows:5">
+      <div class="card">
+        <div class="ch"><label class="lv"><span>LV</span><input aria-label="Spell card 7 level"></label><input class="nm" aria-label="Spell card 7 name"><input type="checkbox" class="circ dot" aria-label="Spell card 7 marker"></div>
+        <div class="pr"><span>Casting time</span><input aria-label="Spell card 7 casting time"></div>
+        <div class="pr"><span>Range</span><input aria-label="Spell card 7 range"></div>
+        <div class="pr"><span>Components</span><input aria-label="Spell card 7 components"></div>
+        <textarea aria-label="Spell card 7 description"></textarea>
+      </div>
+      <div class="card">
+        <div class="ch"><label class="lv"><span>LV</span><input aria-label="Spell card 8 level"></label><input class="nm" aria-label="Spell card 8 name"><input type="checkbox" class="circ dot" aria-label="Spell card 8 marker"></div>
+        <div class="pr"><span>Casting time</span><input aria-label="Spell card 8 casting time"></div>
+        <div class="pr"><span>Range</span><input aria-label="Spell card 8 range"></div>
+        <div class="pr"><span>Components</span><input aria-label="Spell card 8 components"></div>
+        <textarea aria-label="Spell card 8 description"></textarea>
+      </div>
+      <div class="card">
+        <div class="ch"><label class="lv"><span>LV</span><input aria-label="Spell card 9 level"></label><input class="nm" aria-label="Spell card 9 name"><input type="checkbox" class="circ dot" aria-label="Spell card 9 marker"></div>
+        <div class="pr"><span>Casting time</span><input aria-label="Spell card 9 casting time"></div>
+        <div class="pr"><span>Range</span><input aria-label="Spell card 9 range"></div>
+        <div class="pr"><span>Components</span><input aria-label="Spell card 9 components"></div>
+        <textarea aria-label="Spell card 9 description"></textarea>
+      </div>
+      <div class="card">
+        <div class="ch"><label class="lv"><span>LV</span><input aria-label="Spell card 10 level"></label><input class="nm" aria-label="Spell card 10 name"><input type="checkbox" class="circ dot" aria-label="Spell card 10 marker"></div>
+        <div class="pr"><span>Casting time</span><input aria-label="Spell card 10 casting time"></div>
+        <div class="pr"><span>Range</span><input aria-label="Spell card 10 range"></div>
+        <div class="pr"><span>Components</span><input aria-label="Spell card 10 components"></div>
+        <textarea aria-label="Spell card 10 description"></textarea>
+      </div>
+      <div class="card">
+        <div class="ch"><label class="lv"><span>LV</span><input aria-label="Spell card 11 level"></label><input class="nm" aria-label="Spell card 11 name"><input type="checkbox" class="circ dot" aria-label="Spell card 11 marker"></div>
+        <div class="pr"><span>Casting time</span><input aria-label="Spell card 11 casting time"></div>
+        <div class="pr"><span>Range</span><input aria-label="Spell card 11 range"></div>
+        <div class="pr"><span>Components</span><input aria-label="Spell card 11 components"></div>
+        <textarea aria-label="Spell card 11 description"></textarea>
+      </div>
+      <div class="card">
+        <div class="ch"><label class="lv"><span>LV</span><input aria-label="Spell card 12 level"></label><input class="nm" aria-label="Spell card 12 name"><input type="checkbox" class="circ dot" aria-label="Spell card 12 marker"></div>
+        <div class="pr"><span>Casting time</span><input aria-label="Spell card 12 casting time"></div>
+        <div class="pr"><span>Range</span><input aria-label="Spell card 12 range"></div>
+        <div class="pr"><span>Components</span><input aria-label="Spell card 12 components"></div>
+        <textarea aria-label="Spell card 12 description"></textarea>
+      </div>
+      <div class="card">
+        <div class="ch"><label class="lv"><span>LV</span><input aria-label="Spell card 13 level"></label><input class="nm" aria-label="Spell card 13 name"><input type="checkbox" class="circ dot" aria-label="Spell card 13 marker"></div>
+        <div class="pr"><span>Casting time</span><input aria-label="Spell card 13 casting time"></div>
+        <div class="pr"><span>Range</span><input aria-label="Spell card 13 range"></div>
+        <div class="pr"><span>Components</span><input aria-label="Spell card 13 components"></div>
+        <textarea aria-label="Spell card 13 description"></textarea>
+      </div>
+      <div class="card">
+        <div class="ch"><label class="lv"><span>LV</span><input aria-label="Spell card 14 level"></label><input class="nm" aria-label="Spell card 14 name"><input type="checkbox" class="circ dot" aria-label="Spell card 14 marker"></div>
+        <div class="pr"><span>Casting time</span><input aria-label="Spell card 14 casting time"></div>
+        <div class="pr"><span>Range</span><input aria-label="Spell card 14 range"></div>
+        <div class="pr"><span>Components</span><input aria-label="Spell card 14 components"></div>
+        <textarea aria-label="Spell card 14 description"></textarea>
+      </div>
+      <div class="card">
+        <div class="ch"><label class="lv"><span>LV</span><input aria-label="Spell card 15 level"></label><input class="nm" aria-label="Spell card 15 name"><input type="checkbox" class="circ dot" aria-label="Spell card 15 marker"></div>
+        <div class="pr"><span>Casting time</span><input aria-label="Spell card 15 casting time"></div>
+        <div class="pr"><span>Range</span><input aria-label="Spell card 15 range"></div>
+        <div class="pr"><span>Components</span><input aria-label="Spell card 15 components"></div>
+        <textarea aria-label="Spell card 15 description"></textarea>
+      </div>
+      <div class="card">
+        <div class="ch"><label class="lv"><span>LV</span><input aria-label="Spell card 16 level"></label><input class="nm" aria-label="Spell card 16 name"><input type="checkbox" class="circ dot" aria-label="Spell card 16 marker"></div>
+        <div class="pr"><span>Casting time</span><input aria-label="Spell card 16 casting time"></div>
+        <div class="pr"><span>Range</span><input aria-label="Spell card 16 range"></div>
+        <div class="pr"><span>Components</span><input aria-label="Spell card 16 components"></div>
+        <textarea aria-label="Spell card 16 description"></textarea>
+      </div>
+      <div class="card">
+        <div class="ch"><label class="lv"><span>LV</span><input aria-label="Spell card 17 level"></label><input class="nm" aria-label="Spell card 17 name"><input type="checkbox" class="circ dot" aria-label="Spell card 17 marker"></div>
+        <div class="pr"><span>Casting time</span><input aria-label="Spell card 17 casting time"></div>
+        <div class="pr"><span>Range</span><input aria-label="Spell card 17 range"></div>
+        <div class="pr"><span>Components</span><input aria-label="Spell card 17 components"></div>
+        <textarea aria-label="Spell card 17 description"></textarea>
+      </div>
+      <div class="card">
+        <div class="ch"><label class="lv"><span>LV</span><input aria-label="Spell card 18 level"></label><input class="nm" aria-label="Spell card 18 name"><input type="checkbox" class="circ dot" aria-label="Spell card 18 marker"></div>
+        <div class="pr"><span>Casting time</span><input aria-label="Spell card 18 casting time"></div>
+        <div class="pr"><span>Range</span><input aria-label="Spell card 18 range"></div>
+        <div class="pr"><span>Components</span><input aria-label="Spell card 18 components"></div>
+        <textarea aria-label="Spell card 18 description"></textarea>
+      </div>
+      <div class="card">
+        <div class="ch"><label class="lv"><span>LV</span><input aria-label="Spell card 19 level"></label><input class="nm" aria-label="Spell card 19 name"><input type="checkbox" class="circ dot" aria-label="Spell card 19 marker"></div>
+        <div class="pr"><span>Casting time</span><input aria-label="Spell card 19 casting time"></div>
+        <div class="pr"><span>Range</span><input aria-label="Spell card 19 range"></div>
+        <div class="pr"><span>Components</span><input aria-label="Spell card 19 components"></div>
+        <textarea aria-label="Spell card 19 description"></textarea>
+      </div>
+      <div class="card">
+        <div class="ch"><label class="lv"><span>LV</span><input aria-label="Spell card 20 level"></label><input class="nm" aria-label="Spell card 20 name"><input type="checkbox" class="circ dot" aria-label="Spell card 20 marker"></div>
+        <div class="pr"><span>Casting time</span><input aria-label="Spell card 20 casting time"></div>
+        <div class="pr"><span>Range</span><input aria-label="Spell card 20 range"></div>
+        <div class="pr"><span>Components</span><input aria-label="Spell card 20 components"></div>
+        <textarea aria-label="Spell card 20 description"></textarea>
+      </div>
+      <div class="card">
+        <div class="ch"><label class="lv"><span>LV</span><input aria-label="Spell card 21 level"></label><input class="nm" aria-label="Spell card 21 name"><input type="checkbox" class="circ dot" aria-label="Spell card 21 marker"></div>
+        <div class="pr"><span>Casting time</span><input aria-label="Spell card 21 casting time"></div>
+        <div class="pr"><span>Range</span><input aria-label="Spell card 21 range"></div>
+        <div class="pr"><span>Components</span><input aria-label="Spell card 21 components"></div>
+        <textarea aria-label="Spell card 21 description"></textarea>
+      </div>
+      <div class="card">
+        <div class="ch"><label class="lv"><span>LV</span><input aria-label="Spell card 22 level"></label><input class="nm" aria-label="Spell card 22 name"><input type="checkbox" class="circ dot" aria-label="Spell card 22 marker"></div>
+        <div class="pr"><span>Casting time</span><input aria-label="Spell card 22 casting time"></div>
+        <div class="pr"><span>Range</span><input aria-label="Spell card 22 range"></div>
+        <div class="pr"><span>Components</span><input aria-label="Spell card 22 components"></div>
+        <textarea aria-label="Spell card 22 description"></textarea>
+      </div>
+      <div class="card">
+        <div class="ch"><label class="lv"><span>LV</span><input aria-label="Spell card 23 level"></label><input class="nm" aria-label="Spell card 23 name"><input type="checkbox" class="circ dot" aria-label="Spell card 23 marker"></div>
+        <div class="pr"><span>Casting time</span><input aria-label="Spell card 23 casting time"></div>
+        <div class="pr"><span>Range</span><input aria-label="Spell card 23 range"></div>
+        <div class="pr"><span>Components</span><input aria-label="Spell card 23 components"></div>
+        <textarea aria-label="Spell card 23 description"></textarea>
+      </div>
+      <div class="card">
+        <div class="ch"><label class="lv"><span>LV</span><input aria-label="Spell card 24 level"></label><input class="nm" aria-label="Spell card 24 name"><input type="checkbox" class="circ dot" aria-label="Spell card 24 marker"></div>
+        <div class="pr"><span>Casting time</span><input aria-label="Spell card 24 casting time"></div>
+        <div class="pr"><span>Range</span><input aria-label="Spell card 24 range"></div>
+        <div class="pr"><span>Components</span><input aria-label="Spell card 24 components"></div>
+        <textarea aria-label="Spell card 24 description"></textarea>
+      </div>
+      <div class="card">
+        <div class="ch"><label class="lv"><span>LV</span><input aria-label="Spell card 25 level"></label><input class="nm" aria-label="Spell card 25 name"><input type="checkbox" class="circ dot" aria-label="Spell card 25 marker"></div>
+        <div class="pr"><span>Casting time</span><input aria-label="Spell card 25 casting time"></div>
+        <div class="pr"><span>Range</span><input aria-label="Spell card 25 range"></div>
+        <div class="pr"><span>Components</span><input aria-label="Spell card 25 components"></div>
+        <textarea aria-label="Spell card 25 description"></textarea>
+      </div>
+      <div class="card">
+        <div class="ch"><label class="lv"><span>LV</span><input aria-label="Spell card 26 level"></label><input class="nm" aria-label="Spell card 26 name"><input type="checkbox" class="circ dot" aria-label="Spell card 26 marker"></div>
+        <div class="pr"><span>Casting time</span><input aria-label="Spell card 26 casting time"></div>
+        <div class="pr"><span>Range</span><input aria-label="Spell card 26 range"></div>
+        <div class="pr"><span>Components</span><input aria-label="Spell card 26 components"></div>
+        <textarea aria-label="Spell card 26 description"></textarea>
+      </div>
+    </div>
+    <div class="spells list">
       <div class="sp head"><span></span><span>LV</span><span>Name</span><span>Casting time</span><span>Range</span><span>Components</span><span>Remark</span></div>
-      <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell 9 marker"><input class="c" aria-label="Spell 9 level"><input class="c" aria-label="Spell 9 name"><input class="c" aria-label="Spell 9 casting time"><input class="c" aria-label="Spell 9 range"><input class="c" aria-label="Spell 9 components"><input class="c" aria-label="Spell 9 remark"><input class="note" aria-label="Spell 9 details"></div>
-      <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell 10 marker"><input class="c" aria-label="Spell 10 level"><input class="c" aria-label="Spell 10 name"><input class="c" aria-label="Spell 10 casting time"><input class="c" aria-label="Spell 10 range"><input class="c" aria-label="Spell 10 components"><input class="c" aria-label="Spell 10 remark"><input class="note" aria-label="Spell 10 details"></div>
-      <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell 11 marker"><input class="c" aria-label="Spell 11 level"><input class="c" aria-label="Spell 11 name"><input class="c" aria-label="Spell 11 casting time"><input class="c" aria-label="Spell 11 range"><input class="c" aria-label="Spell 11 components"><input class="c" aria-label="Spell 11 remark"><input class="note" aria-label="Spell 11 details"></div>
-      <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell 12 marker"><input class="c" aria-label="Spell 12 level"><input class="c" aria-label="Spell 12 name"><input class="c" aria-label="Spell 12 casting time"><input class="c" aria-label="Spell 12 range"><input class="c" aria-label="Spell 12 components"><input class="c" aria-label="Spell 12 remark"><input class="note" aria-label="Spell 12 details"></div>
-      <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell 13 marker"><input class="c" aria-label="Spell 13 level"><input class="c" aria-label="Spell 13 name"><input class="c" aria-label="Spell 13 casting time"><input class="c" aria-label="Spell 13 range"><input class="c" aria-label="Spell 13 components"><input class="c" aria-label="Spell 13 remark"><input class="note" aria-label="Spell 13 details"></div>
-      <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell 14 marker"><input class="c" aria-label="Spell 14 level"><input class="c" aria-label="Spell 14 name"><input class="c" aria-label="Spell 14 casting time"><input class="c" aria-label="Spell 14 range"><input class="c" aria-label="Spell 14 components"><input class="c" aria-label="Spell 14 remark"><input class="note" aria-label="Spell 14 details"></div>
-      <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell 15 marker"><input class="c" aria-label="Spell 15 level"><input class="c" aria-label="Spell 15 name"><input class="c" aria-label="Spell 15 casting time"><input class="c" aria-label="Spell 15 range"><input class="c" aria-label="Spell 15 components"><input class="c" aria-label="Spell 15 remark"><input class="note" aria-label="Spell 15 details"></div>
-      <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell 16 marker"><input class="c" aria-label="Spell 16 level"><input class="c" aria-label="Spell 16 name"><input class="c" aria-label="Spell 16 casting time"><input class="c" aria-label="Spell 16 range"><input class="c" aria-label="Spell 16 components"><input class="c" aria-label="Spell 16 remark"><input class="note" aria-label="Spell 16 details"></div>
-      <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell 17 marker"><input class="c" aria-label="Spell 17 level"><input class="c" aria-label="Spell 17 name"><input class="c" aria-label="Spell 17 casting time"><input class="c" aria-label="Spell 17 range"><input class="c" aria-label="Spell 17 components"><input class="c" aria-label="Spell 17 remark"><input class="note" aria-label="Spell 17 details"></div>
-      <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell 18 marker"><input class="c" aria-label="Spell 18 level"><input class="c" aria-label="Spell 18 name"><input class="c" aria-label="Spell 18 casting time"><input class="c" aria-label="Spell 18 range"><input class="c" aria-label="Spell 18 components"><input class="c" aria-label="Spell 18 remark"><input class="note" aria-label="Spell 18 details"></div>
-      <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell 19 marker"><input class="c" aria-label="Spell 19 level"><input class="c" aria-label="Spell 19 name"><input class="c" aria-label="Spell 19 casting time"><input class="c" aria-label="Spell 19 range"><input class="c" aria-label="Spell 19 components"><input class="c" aria-label="Spell 19 remark"><input class="note" aria-label="Spell 19 details"></div>
-      <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell 20 marker"><input class="c" aria-label="Spell 20 level"><input class="c" aria-label="Spell 20 name"><input class="c" aria-label="Spell 20 casting time"><input class="c" aria-label="Spell 20 range"><input class="c" aria-label="Spell 20 components"><input class="c" aria-label="Spell 20 remark"><input class="note" aria-label="Spell 20 details"></div>
-      <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell 21 marker"><input class="c" aria-label="Spell 21 level"><input class="c" aria-label="Spell 21 name"><input class="c" aria-label="Spell 21 casting time"><input class="c" aria-label="Spell 21 range"><input class="c" aria-label="Spell 21 components"><input class="c" aria-label="Spell 21 remark"><input class="note" aria-label="Spell 21 details"></div>
-      <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell 22 marker"><input class="c" aria-label="Spell 22 level"><input class="c" aria-label="Spell 22 name"><input class="c" aria-label="Spell 22 casting time"><input class="c" aria-label="Spell 22 range"><input class="c" aria-label="Spell 22 components"><input class="c" aria-label="Spell 22 remark"><input class="note" aria-label="Spell 22 details"></div>
-      <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell 23 marker"><input class="c" aria-label="Spell 23 level"><input class="c" aria-label="Spell 23 name"><input class="c" aria-label="Spell 23 casting time"><input class="c" aria-label="Spell 23 range"><input class="c" aria-label="Spell 23 components"><input class="c" aria-label="Spell 23 remark"><input class="note" aria-label="Spell 23 details"></div>
-      <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell 24 marker"><input class="c" aria-label="Spell 24 level"><input class="c" aria-label="Spell 24 name"><input class="c" aria-label="Spell 24 casting time"><input class="c" aria-label="Spell 24 range"><input class="c" aria-label="Spell 24 components"><input class="c" aria-label="Spell 24 remark"><input class="note" aria-label="Spell 24 details"></div>
-      <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell 25 marker"><input class="c" aria-label="Spell 25 level"><input class="c" aria-label="Spell 25 name"><input class="c" aria-label="Spell 25 casting time"><input class="c" aria-label="Spell 25 range"><input class="c" aria-label="Spell 25 components"><input class="c" aria-label="Spell 25 remark"><input class="note" aria-label="Spell 25 details"></div>
-      <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell 26 marker"><input class="c" aria-label="Spell 26 level"><input class="c" aria-label="Spell 26 name"><input class="c" aria-label="Spell 26 casting time"><input class="c" aria-label="Spell 26 range"><input class="c" aria-label="Spell 26 components"><input class="c" aria-label="Spell 26 remark"><input class="note" aria-label="Spell 26 details"></div>
-      <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell 27 marker"><input class="c" aria-label="Spell 27 level"><input class="c" aria-label="Spell 27 name"><input class="c" aria-label="Spell 27 casting time"><input class="c" aria-label="Spell 27 range"><input class="c" aria-label="Spell 27 components"><input class="c" aria-label="Spell 27 remark"><input class="note" aria-label="Spell 27 details"></div>
-      <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell 28 marker"><input class="c" aria-label="Spell 28 level"><input class="c" aria-label="Spell 28 name"><input class="c" aria-label="Spell 28 casting time"><input class="c" aria-label="Spell 28 range"><input class="c" aria-label="Spell 28 components"><input class="c" aria-label="Spell 28 remark"><input class="note" aria-label="Spell 28 details"></div>
-      <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell 29 marker"><input class="c" aria-label="Spell 29 level"><input class="c" aria-label="Spell 29 name"><input class="c" aria-label="Spell 29 casting time"><input class="c" aria-label="Spell 29 range"><input class="c" aria-label="Spell 29 components"><input class="c" aria-label="Spell 29 remark"><input class="note" aria-label="Spell 29 details"></div>
-      <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell 30 marker"><input class="c" aria-label="Spell 30 level"><input class="c" aria-label="Spell 30 name"><input class="c" aria-label="Spell 30 casting time"><input class="c" aria-label="Spell 30 range"><input class="c" aria-label="Spell 30 components"><input class="c" aria-label="Spell 30 remark"><input class="note" aria-label="Spell 30 details"></div>
-      <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell 31 marker"><input class="c" aria-label="Spell 31 level"><input class="c" aria-label="Spell 31 name"><input class="c" aria-label="Spell 31 casting time"><input class="c" aria-label="Spell 31 range"><input class="c" aria-label="Spell 31 components"><input class="c" aria-label="Spell 31 remark"><input class="note" aria-label="Spell 31 details"></div>
-      <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell 32 marker"><input class="c" aria-label="Spell 32 level"><input class="c" aria-label="Spell 32 name"><input class="c" aria-label="Spell 32 casting time"><input class="c" aria-label="Spell 32 range"><input class="c" aria-label="Spell 32 components"><input class="c" aria-label="Spell 32 remark"><input class="note" aria-label="Spell 32 details"></div>
+      <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell list 9 marker"><input class="c" aria-label="Spell list 9 level"><input class="c" aria-label="Spell list 9 name"><input class="c" aria-label="Spell list 9 casting time"><input class="c" aria-label="Spell list 9 range"><input class="c" aria-label="Spell list 9 components"><input class="c" aria-label="Spell list 9 remark"><input class="note" aria-label="Spell list 9 details"></div>
+      <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell list 10 marker"><input class="c" aria-label="Spell list 10 level"><input class="c" aria-label="Spell list 10 name"><input class="c" aria-label="Spell list 10 casting time"><input class="c" aria-label="Spell list 10 range"><input class="c" aria-label="Spell list 10 components"><input class="c" aria-label="Spell list 10 remark"><input class="note" aria-label="Spell list 10 details"></div>
+      <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell list 11 marker"><input class="c" aria-label="Spell list 11 level"><input class="c" aria-label="Spell list 11 name"><input class="c" aria-label="Spell list 11 casting time"><input class="c" aria-label="Spell list 11 range"><input class="c" aria-label="Spell list 11 components"><input class="c" aria-label="Spell list 11 remark"><input class="note" aria-label="Spell list 11 details"></div>
+      <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell list 12 marker"><input class="c" aria-label="Spell list 12 level"><input class="c" aria-label="Spell list 12 name"><input class="c" aria-label="Spell list 12 casting time"><input class="c" aria-label="Spell list 12 range"><input class="c" aria-label="Spell list 12 components"><input class="c" aria-label="Spell list 12 remark"><input class="note" aria-label="Spell list 12 details"></div>
+      <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell list 13 marker"><input class="c" aria-label="Spell list 13 level"><input class="c" aria-label="Spell list 13 name"><input class="c" aria-label="Spell list 13 casting time"><input class="c" aria-label="Spell list 13 range"><input class="c" aria-label="Spell list 13 components"><input class="c" aria-label="Spell list 13 remark"><input class="note" aria-label="Spell list 13 details"></div>
+      <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell list 14 marker"><input class="c" aria-label="Spell list 14 level"><input class="c" aria-label="Spell list 14 name"><input class="c" aria-label="Spell list 14 casting time"><input class="c" aria-label="Spell list 14 range"><input class="c" aria-label="Spell list 14 components"><input class="c" aria-label="Spell list 14 remark"><input class="note" aria-label="Spell list 14 details"></div>
+      <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell list 15 marker"><input class="c" aria-label="Spell list 15 level"><input class="c" aria-label="Spell list 15 name"><input class="c" aria-label="Spell list 15 casting time"><input class="c" aria-label="Spell list 15 range"><input class="c" aria-label="Spell list 15 components"><input class="c" aria-label="Spell list 15 remark"><input class="note" aria-label="Spell list 15 details"></div>
+      <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell list 16 marker"><input class="c" aria-label="Spell list 16 level"><input class="c" aria-label="Spell list 16 name"><input class="c" aria-label="Spell list 16 casting time"><input class="c" aria-label="Spell list 16 range"><input class="c" aria-label="Spell list 16 components"><input class="c" aria-label="Spell list 16 remark"><input class="note" aria-label="Spell list 16 details"></div>
+      <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell list 17 marker"><input class="c" aria-label="Spell list 17 level"><input class="c" aria-label="Spell list 17 name"><input class="c" aria-label="Spell list 17 casting time"><input class="c" aria-label="Spell list 17 range"><input class="c" aria-label="Spell list 17 components"><input class="c" aria-label="Spell list 17 remark"><input class="note" aria-label="Spell list 17 details"></div>
+      <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell list 18 marker"><input class="c" aria-label="Spell list 18 level"><input class="c" aria-label="Spell list 18 name"><input class="c" aria-label="Spell list 18 casting time"><input class="c" aria-label="Spell list 18 range"><input class="c" aria-label="Spell list 18 components"><input class="c" aria-label="Spell list 18 remark"><input class="note" aria-label="Spell list 18 details"></div>
+      <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell list 19 marker"><input class="c" aria-label="Spell list 19 level"><input class="c" aria-label="Spell list 19 name"><input class="c" aria-label="Spell list 19 casting time"><input class="c" aria-label="Spell list 19 range"><input class="c" aria-label="Spell list 19 components"><input class="c" aria-label="Spell list 19 remark"><input class="note" aria-label="Spell list 19 details"></div>
+      <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell list 20 marker"><input class="c" aria-label="Spell list 20 level"><input class="c" aria-label="Spell list 20 name"><input class="c" aria-label="Spell list 20 casting time"><input class="c" aria-label="Spell list 20 range"><input class="c" aria-label="Spell list 20 components"><input class="c" aria-label="Spell list 20 remark"><input class="note" aria-label="Spell list 20 details"></div>
+      <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell list 21 marker"><input class="c" aria-label="Spell list 21 level"><input class="c" aria-label="Spell list 21 name"><input class="c" aria-label="Spell list 21 casting time"><input class="c" aria-label="Spell list 21 range"><input class="c" aria-label="Spell list 21 components"><input class="c" aria-label="Spell list 21 remark"><input class="note" aria-label="Spell list 21 details"></div>
+      <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell list 22 marker"><input class="c" aria-label="Spell list 22 level"><input class="c" aria-label="Spell list 22 name"><input class="c" aria-label="Spell list 22 casting time"><input class="c" aria-label="Spell list 22 range"><input class="c" aria-label="Spell list 22 components"><input class="c" aria-label="Spell list 22 remark"><input class="note" aria-label="Spell list 22 details"></div>
+      <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell list 23 marker"><input class="c" aria-label="Spell list 23 level"><input class="c" aria-label="Spell list 23 name"><input class="c" aria-label="Spell list 23 casting time"><input class="c" aria-label="Spell list 23 range"><input class="c" aria-label="Spell list 23 components"><input class="c" aria-label="Spell list 23 remark"><input class="note" aria-label="Spell list 23 details"></div>
+      <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell list 24 marker"><input class="c" aria-label="Spell list 24 level"><input class="c" aria-label="Spell list 24 name"><input class="c" aria-label="Spell list 24 casting time"><input class="c" aria-label="Spell list 24 range"><input class="c" aria-label="Spell list 24 components"><input class="c" aria-label="Spell list 24 remark"><input class="note" aria-label="Spell list 24 details"></div>
+      <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell list 25 marker"><input class="c" aria-label="Spell list 25 level"><input class="c" aria-label="Spell list 25 name"><input class="c" aria-label="Spell list 25 casting time"><input class="c" aria-label="Spell list 25 range"><input class="c" aria-label="Spell list 25 components"><input class="c" aria-label="Spell list 25 remark"><input class="note" aria-label="Spell list 25 details"></div>
+      <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell list 26 marker"><input class="c" aria-label="Spell list 26 level"><input class="c" aria-label="Spell list 26 name"><input class="c" aria-label="Spell list 26 casting time"><input class="c" aria-label="Spell list 26 range"><input class="c" aria-label="Spell list 26 components"><input class="c" aria-label="Spell list 26 remark"><input class="note" aria-label="Spell list 26 details"></div>
+      <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell list 27 marker"><input class="c" aria-label="Spell list 27 level"><input class="c" aria-label="Spell list 27 name"><input class="c" aria-label="Spell list 27 casting time"><input class="c" aria-label="Spell list 27 range"><input class="c" aria-label="Spell list 27 components"><input class="c" aria-label="Spell list 27 remark"><input class="note" aria-label="Spell list 27 details"></div>
+      <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell list 28 marker"><input class="c" aria-label="Spell list 28 level"><input class="c" aria-label="Spell list 28 name"><input class="c" aria-label="Spell list 28 casting time"><input class="c" aria-label="Spell list 28 range"><input class="c" aria-label="Spell list 28 components"><input class="c" aria-label="Spell list 28 remark"><input class="note" aria-label="Spell list 28 details"></div>
+      <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell list 29 marker"><input class="c" aria-label="Spell list 29 level"><input class="c" aria-label="Spell list 29 name"><input class="c" aria-label="Spell list 29 casting time"><input class="c" aria-label="Spell list 29 range"><input class="c" aria-label="Spell list 29 components"><input class="c" aria-label="Spell list 29 remark"><input class="note" aria-label="Spell list 29 details"></div>
+      <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell list 30 marker"><input class="c" aria-label="Spell list 30 level"><input class="c" aria-label="Spell list 30 name"><input class="c" aria-label="Spell list 30 casting time"><input class="c" aria-label="Spell list 30 range"><input class="c" aria-label="Spell list 30 components"><input class="c" aria-label="Spell list 30 remark"><input class="note" aria-label="Spell list 30 details"></div>
+      <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell list 31 marker"><input class="c" aria-label="Spell list 31 level"><input class="c" aria-label="Spell list 31 name"><input class="c" aria-label="Spell list 31 casting time"><input class="c" aria-label="Spell list 31 range"><input class="c" aria-label="Spell list 31 components"><input class="c" aria-label="Spell list 31 remark"><input class="note" aria-label="Spell list 31 details"></div>
+      <div class="sp"><input type="checkbox" class="circ dot" aria-label="Spell list 32 marker"><input class="c" aria-label="Spell list 32 level"><input class="c" aria-label="Spell list 32 name"><input class="c" aria-label="Spell list 32 casting time"><input class="c" aria-label="Spell list 32 range"><input class="c" aria-label="Spell list 32 components"><input class="c" aria-label="Spell list 32 remark"><input class="note" aria-label="Spell list 32 details"></div>
     </div>
   </div>
 </section>
