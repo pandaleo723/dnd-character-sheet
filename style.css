@@ -192,7 +192,7 @@ table { border-collapse: collapse; width: 100%; }
 }
 .card .lv span { font-size: 4.5pt; color: var(--lab); }
 .card .lv input { font-size: 9pt; text-align: center; padding: 0; height: 3.8mm; }
-.card .nm { color: #fff; font-size: 11pt; }
+.card .nm { color: #fff; font-size: 9pt; }
 .card .nm:focus { background: #555; }
 .card .dot { border-color: #fff; }
 .card .dot:checked { background: #fff; }
@@ -204,12 +204,12 @@ table { border-collapse: collapse; width: 100%; }
 /* spell list (pages 2 & 3) */
 .spells.list { flex: 1; display: none; flex-direction: column; padding: 0 2mm 2mm; min-height: 0; }
 .sp {
-  flex: 1; display: grid; grid-template-columns: 3mm 5.5mm 27mm 13mm 13mm 22mm 1fr;
+  flex: 1 0 auto; display: grid; grid-template-columns: 3mm 5.5mm 27mm 13mm 13mm 22mm 1fr;
   grid-template-rows: 1fr auto; column-gap: .8mm; align-content: end; align-items: end;
 }
 .sp .c { border: 1px solid #444; border-top: 0; height: 5.2mm; font-size: 10pt; padding: 0 .8mm; }
 .sp .c:nth-child(2) { text-align: center; }
-.sp .note { grid-column: 1 / -1; border-bottom: 1px solid #444; height: 4.3mm; font-size: 8pt; }
+.sp .note { grid-column: 1 / -1; border-bottom: 1px solid #444; height: 4.3mm; min-height: 4.3mm; font-size: 8pt; line-height: 4mm; overflow: hidden; }
 .sp .dot { width: 2.6mm; height: 2.6mm; margin: 0 0 1.3mm; }
 .sp.head { flex: none; align-items: end; padding: 1mm 0 .3mm; }
 .sp.head span { font-size: 5.8pt; color: var(--lab); text-align: center; border-bottom: 1px solid #444; }
@@ -238,3 +238,24 @@ body:has(#sv-list:checked) .spells.list { display: flex; }
 .pf[data-p="2"] { background: var(--ink); box-shadow: 0 0 0 .5mm #fff, 0 0 0 .8mm var(--ink); }
 .line { gap: .6mm; }
 .score .lab { font-size: 5.6pt; letter-spacing: 0; }
+
+/* class picker */
+.cls { flex: 1; min-width: 0; font-size: 12pt; text-align: right; }
+.cls:focus { background: #fff6cc; }
+.tag .lvl { width: 7mm; flex: none; text-align: center; padding: 0; }
+
+/* picker trigger buttons (screen only) */
+.add-btn { font-size: 7pt; padding: 0 1.2mm; margin-left: 1mm; border: 1px solid #bbb; border-radius: 1mm; background: #f6f6f6; cursor: pointer; vertical-align: 1px; }
+@media print { .add-btn { display: none; } }
+
+/* 📖 picker buttons beside fields (added by app.js, screen only) */
+.pkw { position: relative; display: flex; flex: 1 1 0; min-width: 0; }
+.pkw > input { width: 100%; }
+.pk {
+  position: absolute; right: .5mm; top: 50%; transform: translateY(-50%); display: none;
+  border: 0; background: #fff; border-radius: 1mm; padding: 0 .5mm; font-size: 8pt; line-height: 1.3; cursor: pointer;
+}
+.pkw:focus-within .pk, .pkw:hover .pk { display: block; }
+.pkw:focus-within > input, .pkw:hover > input { padding-right: 4.5mm; }
+@media print { .pk { display: none !important; } }
+.view-opt select { font: inherit; }
