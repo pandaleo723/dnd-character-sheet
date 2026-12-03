@@ -217,10 +217,18 @@ table { border-collapse: collapse; width: 100%; }
 /* view option (screen only) */
 body:has(#sv-list:checked) .spells.cards { display: none; }
 body:has(#sv-list:checked) .spells.list { display: flex; }
-.view-opt {
-  position: fixed; top: 3mm; right: 3mm; z-index: 10; display: flex; gap: 3mm;
-  background: #fff; border-radius: 2mm; padding: 1.5mm 3mm; box-shadow: 0 1px 6px #0005; font-size: 9pt;
+.view-opt { position: fixed; top: 3mm; right: 3mm; z-index: 10; display: flex; align-items: flex-start; font-size: 9pt; }
+.vo-body {
+  display: flex; flex-direction: column; gap: 2mm;
+  background: #fff; border-radius: 2mm; padding: 2.5mm 3mm; box-shadow: 0 1px 6px #0005;
 }
+.vo-body [role="radiogroup"] { display: flex; flex-direction: column; gap: 1mm; }
+.vo-toggle {
+  background: #fff; border: 0; border-radius: 2mm 0 0 2mm; box-shadow: 0 1px 6px #0005;
+  padding: 2mm 1.5mm; margin-top: 2mm; cursor: pointer; font-size: 8pt; line-height: 1;
+}
+.view-opt.collapsed .vo-body { display: none; }
+.view-opt.collapsed .vo-toggle { border-radius: 2mm; }
 .view-opt label { cursor: pointer; display: flex; align-items: center; gap: 1mm; white-space: nowrap; }
 .view-opt input { width: auto; margin: 0; }
 @media print { .view-opt { display: none; } }
@@ -259,3 +267,4 @@ body:has(#sv-list:checked) .spells.list { display: flex; }
 .pkw:focus-within > input, .pkw:hover > input { padding-right: 4.5mm; }
 @media print { .pk { display: none !important; } }
 .view-opt select { font: inherit; }
+.view-opt button { font: inherit; cursor: pointer; }

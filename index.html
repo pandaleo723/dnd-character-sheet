@@ -17,14 +17,23 @@
 <script src="data.js" defer></script>
 <script src="spell-notes.js" defer></script>
 <script src="app.js" defer></script>
+<script src="character.js" defer></script>
 </head>
 <body>
 
 <!-- view option: screen only, not part of the sheet -->
-<div class="view-opt" role="radiogroup" aria-label="Spell layout">
-  <label><input type="radio" name="spellview" id="sv-cards" checked> Spell cards</label>
-  <label><input type="radio" name="spellview" id="sv-list"> Spell list</label>
+<div class="view-opt">
+  <button type="button" class="vo-toggle" aria-expanded="true" aria-controls="vo-body" title="Hide / show settings">▶</button>
+  <div class="vo-body" id="vo-body">
+  <div role="radiogroup" aria-label="Spell layout">
+    <label><input type="radio" name="spellview" id="sv-cards" checked> Spell cards</label>
+    <label><input type="radio" name="spellview" id="sv-list"> Spell list</label>
+  </div>
   <label>Language <select id="lang-opt" aria-label="Picker language"><option value="zh">中文</option><option value="en">English</option></select></label>
+  <button type="button" id="export-btn">Export JSON</button>
+  <button type="button" id="import-btn">Import JSON</button>
+  <input type="file" id="import-file" accept=".json,application/json" hidden>
+  </div>
 </div>
 
 <!-- ================= PAGE 1 ================= -->

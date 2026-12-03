@@ -89,6 +89,19 @@ const langSelect = document.getElementById('lang-opt');
 langSelect.value = prefs.lang;
 langSelect.addEventListener('change', () => savePref('lang', langSelect.value));
 
+// Settings panel: the triangle hides/shows it; remembered in this browser.
+const voToggle = document.querySelector('.vo-toggle');
+const setPanel = open => {
+  voToggle.closest('.view-opt').classList.toggle('collapsed', !open);
+  voToggle.setAttribute('aria-expanded', open);
+  voToggle.textContent = open ? '▶' : '◀';
+  try { localStorage.setItem('sheet.panel', open ? '1' : '0'); } catch { /* ignore */ }
+};
+let panelOpen = true;
+try { panelOpen = localStorage.getItem('sheet.panel') !== '0'; } catch { /* storage blocked */ }
+setPanel(panelOpen);
+voToggle.addEventListener('click', () => setPanel(voToggle.getAttribute('aria-expanded') !== 'true'));
+
 const other = () => (prefs.lang === 'zh' ? 'en' : 'zh');
 const t = loc => loc?.[prefs.lang] || loc?.en || '';
 // Name written into the sheet: picker language, plus the other language while EN/中 is on.
