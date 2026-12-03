@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "sheet",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["-e", "const h=require('http'),f=require('fs'),p=require('path');const t={'.html':'text/html','.css':'text/css','.js':'text/javascript'};h.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[0]);const fp=p.join(process.cwd(),u==='/'?'index.html':u);if(!fp.startsWith(process.cwd()))return r.writeHead(403).end();f.readFile(fp,(e,d)=>e?r.writeHead(404).end():r.writeHead(200,{'Content-Type':t[p.extname(fp)]||'application/octet-stream'}).end(d))}).listen(5173)"],
+      "port": 5173
+    }
+  ]
+}
