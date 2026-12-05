@@ -65,7 +65,10 @@ function exportCharacter() {
 
 async function importCharacter(file) {
   try {
-    const unknown = setCharacter(JSON.parse(await file.text()));
+    const data = JSON.parse(await file.text());
+    await saveCurrent(); // keep the open character (store.js), then add the import as a new one
+    const unknown = setCharacter(data);
+    await saveAsNewCharacter();
     R20U.toast(tx(`已导入 ${file.name}`, `Imported ${file.name}`) + (unknown ? tx(`（${unknown} 个字段未识别）`, ` (${unknown} unknown fields skipped)`) : ''));
   } catch (err) {
     R20U.toast(tx(`导入失败：${err.message}`, `Import failed: ${err.message}`));

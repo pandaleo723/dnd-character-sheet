@@ -268,3 +268,6 @@ body:has(#sv-list:checked) .spells.list { display: flex; }
 @media print { .pk { display: none !important; } }
 .view-opt select { font: inherit; }
 .view-opt button { font: inherit; cursor: pointer; }
+.char-row { display: flex; flex-direction: column; gap: 1mm; padding-bottom: 2mm; border-bottom: 1px solid #ddd; }
+.char-row select { font: inherit; max-width: 45mm; }
+.char-btns { display: flex; gap: 1mm; }

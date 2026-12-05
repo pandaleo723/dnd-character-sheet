@@ -19,6 +19,7 @@
 <script src="app.js" defer></script>
 <script src="character.js" defer></script>
 <script src="sheet-lang.js" defer></script>
+<script src="store.js" defer></script>
 </head>
 <body>
 
@@ -26,6 +27,14 @@
 <div class="view-opt">
   <button type="button" class="vo-toggle" aria-expanded="true" aria-controls="vo-body" title="Hide / show settings">▶</button>
   <div class="vo-body" id="vo-body">
+  <div class="char-row">
+    <select id="char-list" aria-label="Saved characters" title="Saved in this browser (autosave)"></select>
+    <div class="char-btns">
+      <button type="button" id="char-new">New</button>
+      <button type="button" id="char-dup">Duplicate</button>
+      <button type="button" id="char-del">Delete</button>
+    </div>
+  </div>
   <div role="radiogroup" aria-label="Spell layout">
     <label><input type="radio" name="spellview" id="sv-cards" checked> Spell cards</label>
     <label><input type="radio" name="spellview" id="sv-list"> Spell list</label>
