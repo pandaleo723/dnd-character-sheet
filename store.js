@@ -16,7 +16,7 @@ const openDb = () => {
 const allChars = async () => (await req(os('readonly').getAll())).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 const charName = data => data.fields['Character name']?.trim() || tx('未命名角色', 'Unnamed character');
 // Compare sheets without the timestamp.
-const snapshot = data => JSON.stringify(data.fields);
+const snapshot = ({ savedAt, ...rest }) => JSON.stringify(rest);
 
 async function saveCurrent() {
   if (!db || !currentId) return;
@@ -41,7 +41,7 @@ function openChar(rec) {
 // Saves what is on the sheet now as a new character and switches to it.
 async function saveAsNewCharacter() {
   if (!db) return;
-  currentId = crypto.randomUUID();
+  currentId = crypto.randomUUID?.() ?? Date.now().toString(36) + Math.random().toString(36).slice(2); // randomUUID needs https or localhost (LAN http lacks it)
   try { localStorage.setItem('sheet.current', currentId); } catch { /* ignore */ }
   lastSaved = '';
   await saveCurrent();

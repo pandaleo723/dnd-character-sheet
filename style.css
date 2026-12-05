@@ -137,20 +137,31 @@ table { border-collapse: collapse; width: 100%; }
 .profs textarea { flex: 1; }
 
 /* ---------- PAGE 2 ---------- */
-.p2 { grid-template-columns: 34fr 66fr; grid-template-rows: 17mm 80mm 1fr; }
-.p2 .p2top { grid-column: 1 / 3; display: grid; grid-template-columns: 34fr 31fr 35fr; gap: 3mm; align-items: start; }
-.p2 .p2top .namebanner { height: 100%; }
-.p2 .p2top .tag { height: 8mm; }
+/* classic (Canva template): picture area left of name/background/spellcasting, spell list under it */
+.p2 {
+  grid-template-columns: 34fr 31fr 35fr; grid-template-rows: 17mm 35mm 37mm 1fr;
+  grid-template-areas: "art name player" "art bgp bgp" "art magic magic" "inv spells spells";
+}
+/* alternative: wide picture area across the top */
+[data-layout="alt"] .p2 {
+  grid-template-rows: 17mm 80mm 34mm 37mm 1fr;
+  grid-template-areas: "race name player" "art art art" "inv bgp bgp" "inv magic magic" "inv spells spells";
+}
+.p2-race { grid-area: race; display: none; }
+[data-layout="alt"] .p2-race { display: block; }
+.p2 .namebanner { grid-area: name; }
+.p2-player { grid-area: player; }
+.p2 > .tag { height: 8mm; align-self: start; }
+.p2 .inv { grid-area: inv; }
+.p2 .bgp { grid-area: bgp; }
+.p2 .magic { grid-area: magic; }
+.p2 .spellbox { grid-area: spells; }
 .art {
-  grid-column: 1 / 3; border: 1px dashed #bbb; display: flex; justify-content: center; padding-top: 1mm;
+  grid-area: art; border: 1px dashed #bbb; display: flex; justify-content: center; padding-top: 1mm;
   font-size: 7pt; font-weight: bold; color: var(--lab); text-transform: uppercase;
 }
-
-.p2 .right { display: flex; flex-direction: column; gap: 2.5mm; min-height: 0; }
-.p2 .right > .box:last-child { flex: 1; }
-.p2 .bgp { height: 34mm; }
 .p2 .bgp textarea { padding: 1mm 2mm; }
-.p2 .magic { display: grid; grid-template-columns: 34fr 64fr; gap: 3mm; height: 37mm; }
+.p2 .magic { display: grid; grid-template-columns: 34fr 64fr; gap: 3mm; }
 .cast { display: flex; flex-direction: column; gap: 1.5mm; }
 .cast > div { flex: 1; display: grid; grid-template-columns: 1fr 9mm; gap: 1mm; }
 .cast .lbl { border: var(--line) solid var(--ink); display: flex; align-items: center; padding: 0 1mm; font-size: 6.8pt; color: var(--lab); }
@@ -199,24 +210,78 @@ table { border-collapse: collapse; width: 100%; }
 .card .pr { display: flex; align-items: baseline; gap: 1mm; margin: 0 1.5mm; height: 5mm; border-bottom: 1px solid #999; }
 .card .pr span { font-size: 5.5pt; font-weight: bold; color: var(--lab); text-transform: uppercase; white-space: nowrap; }
 .card .pr input { font-size: 9.5pt; }
-.card textarea { flex: 1; min-height: 0; font-size: 8.5pt; padding: 1mm 1.5mm; }
+.card textarea { flex: 1; min-height: 0; font-size: 8.5pt; padding: 1mm 1.5mm; scrollbar-width: thin; }
 
-/* spell list (pages 2 & 3) */
-.spells.list { flex: 1; display: none; flex-direction: column; padding: 0 2mm 2mm; min-height: 0; }
+/* spell list (pages 2 & 3, drawn by spells.js). Rows fill the page; spells.js moves rows that don't fit to the next page. */
+.spells.list { flex: 1; display: flex; flex-direction: column; padding: 0 2mm 2mm; min-height: 0; }
 .sp {
-  flex: 1 0 auto; display: grid; grid-template-columns: 3mm 5.5mm 27mm 13mm 13mm 22mm 1fr;
+  position: relative; flex: 1 0 auto; display: grid; grid-template-columns: 3mm 5.5mm 27mm 13mm 13mm 22mm 1fr;
   grid-template-rows: 1fr auto; column-gap: .8mm; align-content: end; align-items: end;
 }
-.sp .c { border: 1px solid #444; border-top: 0; height: 5.2mm; font-size: 10pt; padding: 0 .8mm; }
-.sp .c:nth-child(2) { text-align: center; }
+/* cells shrink to 8pt, then wrap and the row grows (spells.js fitRow) */
+.sp .c {
+  border: 1px solid #444; border-top: 0; height: 5.2mm; font-size: 10pt; padding: .6mm .8mm;
+  line-height: 1.15; overflow: hidden; overflow-wrap: anywhere;
+}
+.sp .c[data-k="level"] { text-align: center; padding: .6mm 0; }
 .sp .note { grid-column: 1 / -1; border-bottom: 1px solid #444; height: 4.3mm; min-height: 4.3mm; font-size: 8pt; line-height: 4mm; overflow: hidden; }
 .sp .dot { width: 2.6mm; height: 2.6mm; margin: 0 0 1.3mm; }
 .sp.head { flex: none; align-items: end; padding: 1mm 0 .3mm; }
 .sp.head span { font-size: 5.8pt; color: var(--lab); text-align: center; border-bottom: 1px solid #444; }
 
+/* spell ⋮ menu button: list rows = left margin (hover strip keeps it while moving to it), cards = header */
+.sp-menu {
+  display: none; border: 1px solid #888; border-radius: 1mm; background: #fff; color: #333; padding: 0;
+  font: bold 10pt sans-serif; line-height: 1; cursor: pointer; flex: none;
+}
+.sp-menu:hover { background: #333; color: #fff; }
+.sp:not(.head)::before { content: ''; position: absolute; right: 100%; top: 0; bottom: 0; width: 6mm; }
+.sp > .sp-menu { position: absolute; right: calc(100% + 1mm); bottom: .5mm; width: 4mm; height: 5mm; z-index: 2; }
+.sp:hover > .sp-menu, .sp:focus-within > .sp-menu { display: block; }
+.sp:not(.head):hover > .c, .sp:not(.head):hover > .note { background: #fffbea; }
+.card { position: relative; }
+.card .sp-menu { width: 3.6mm; height: 4.5mm; font-size: 8pt; border-color: #fff; }
+.card:hover .sp-menu, .card:focus-within .sp-menu { display: block; }
+/* linked to spell data: blue name on screen */
+.sp.linked [data-k="name"] { color: #1a5fb4; }
+.card.linked .nm { color: #bcd8ff; }
+@media print {
+  .sp-menu, .page-tools, .pop { display: none !important; }
+  .sp.linked [data-k="name"], .card.linked .nm { color: inherit; }
+  .card.linked .nm { color: #fff; }
+}
+/* add / remove spell pages, under the last page (screen only) */
+.page-tools { width: 210mm; margin: -4mm auto 8mm; display: flex; justify-content: center; gap: 3mm; }
+.page-tools button { font: 10pt sans-serif; padding: 1.5mm 4mm; border: 1px solid #555; border-radius: 1.5mm; background: #fff; cursor: pointer; }
+.page-tools button:hover { background: #333; color: #fff; }
+/* formula error (bad formula / loop) */
+.tpl-err { color: #c00 !important; background: #fdd !important; }
+
+/* popups (popup.js) */
+.pop {
+  position: fixed; z-index: 30; background: #fff; border: 1px solid #999; border-radius: 1.5mm; box-shadow: 0 3px 10px #0004;
+  padding: 1mm; font: 9pt sans-serif; max-height: 85vh; overflow: auto;
+}
+.pop.menu { display: flex; flex-direction: column; min-width: 40mm; }
+.pop button { font: inherit; cursor: pointer; }
+.pop.menu button { text-align: left; border: 0; background: none; padding: 1.3mm 2mm; border-radius: 1mm; }
+.pop.menu button:hover { background: #eee; }
+.pop button.danger { color: #b5121b; }
+.pop button[disabled] { opacity: .35; pointer-events: none; }
+.pop .q { margin: 1mm 2mm 2mm; }
+.pop .yn { display: flex; justify-content: flex-end; gap: 1.5mm; }
+.pop .yn button { border: 1px solid #999; background: #fff; border-radius: 1mm; padding: .8mm 4mm; }
+.pop .yn button.danger { border-color: #b5121b; }
+.vars-pop { padding: 2mm 3mm; }
+.vt { border-collapse: collapse; font-size: 8.5pt; }
+.vt th { text-align: left; font-weight: normal; color: #666; padding: .5mm 1.5mm; border-bottom: 1px solid #ccc; white-space: nowrap; }
+.vt td { padding: .4mm 1.5mm; border-bottom: 1px solid #eee; white-space: nowrap; }
+.vt code { color: #1a5fb4; }
+.vt .vt-raw { width: 52mm; font: 8.5pt monospace; border: 1px solid #ccc; border-radius: .8mm; padding: .5mm 1mm; background: #fff; }
+.vt tr.err td { color: #c00; background: #fee; }
+.vt-note { margin: 0 0 1.5mm; max-width: 120mm; color: #555; }
+
 /* view option (screen only) */
-body:has(#sv-list:checked) .spells.cards { display: none; }
-body:has(#sv-list:checked) .spells.list { display: flex; }
 .view-opt { position: fixed; top: 3mm; right: 3mm; z-index: 10; display: flex; align-items: flex-start; font-size: 9pt; }
 .vo-body {
   display: flex; flex-direction: column; gap: 2mm;

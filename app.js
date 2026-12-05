@@ -4,20 +4,15 @@
 // Pickers (class, race, background, feat, spell) use the Roll20 Utils extension picker (vendor/)
 // with data from classes.js and data.js (built by tools/build-data.js).
 // Derived fields stay editable; they are recalculated when a source field changes.
+// Spells: spells.js. Variables and formulas: vars.js.
 
 const field = label => document.querySelector(`[aria-label="${label}"]`);
 const ABILITIES = ['Strength', 'Dexterity', 'Constitution', 'Intelligence', 'Wisdom', 'Charisma'];
 // Accepts English short/long names and Chinese names in "Spellcasting ability".
 const ABILITY_ALIAS = { str: 0, dex: 1, con: 2, int: 3, wis: 4, cha: 5, 力量: 0, 敏捷: 1, 体质: 2, 智力: 3, 感知: 4, 魅力: 5 };
-const SOURCES = [...ABILITIES.map(a => `${a} score`), 'Level', 'Proficiency bonus', 'Spellcasting ability'];
 
 const toNum = v => { const m = String(v).match(/[+-]?\d+/); return m ? +m[0] : null; };
 const signed = n => (n >= 0 ? '+' : '') + n;
-const abilityMod = score => Math.floor((score - 10) / 2);
-const profBonus = level => 2 + Math.floor((level - 1) / 4);
-
-console.assert(abilityMod(8) === -1 && abilityMod(10) === 0 && abilityMod(17) === 3 && abilityMod(20) === 5, 'abilityMod');
-console.assert(profBonus(1) === 2 && profBonus(4) === 2 && profBonus(5) === 3 && profBonus(17) === 6, 'profBonus');
 
 // Proficiency toggle in front of each save/skill: none -> proficient -> expertise (skills only) -> none.
 document.querySelectorAll('.sv .line, .sk .line').forEach(line => {
@@ -37,16 +32,15 @@ document.querySelectorAll('.sv .line, .sk .line').forEach(line => {
   line.prepend(btn);
 });
 
+// Saves, skills, passive perception and initiative from the modifiers and proficiency bonus.
+// Proficiency bonus, modifiers and spell stats are formulas (vars.js); refreshTemplates() shows their results first.
 function update() {
-  const level = toNum(field('Level').value);
-  if (level >= 1 && level <= 20) field('Proficiency bonus').value = signed(profBonus(level));
-  const pb = toNum(field('Proficiency bonus').value) ?? 2;
-
-  const mods = ABILITIES.map(ab => {
-    const score = toNum(field(`${ab} score`).value);
-    if (score === null) return null; // leave this ability's fields alone until a score is typed
-    const mod = abilityMod(score);
-    field(`${ab} modifier`).value = signed(mod);
+  refreshTemplates();
+  const shown = label => toNum(renderField(field(label)).text); // the result, also while the field shows its formula
+  const pb = shown('Proficiency bonus') ?? 2;
+  for (const ab of ABILITIES) {
+    const mod = shown(`${ab} modifier`);
+    if (mod === null) continue; // leave this ability's fields alone until it has a modifier
     field(`${ab} score`).closest('.ab').querySelectorAll('.line').forEach(line => {
       const total = mod + (+line.querySelector('.pf').dataset.p) * pb;
       line.querySelector('input').value = signed(total);
@@ -54,23 +48,12 @@ function update() {
         field('Passive perception').value = 10 + total;
       }
     });
-    return mod;
-  });
-
-  if (mods[1] !== null) field('Initiative').value = signed(mods[1]);
-
-  const sa = field('Spellcasting ability').value.trim().toLowerCase();
-  const idx = ABILITY_ALIAS[sa.slice(0, 3)] ?? ABILITY_ALIAS[sa.slice(0, 2)];
-  if (idx !== undefined && mods[idx] !== null) {
-    field('Spell ability modifier').value = signed(mods[idx]);
-    field('Spell saving throw DC').value = 8 + mods[idx] + pb;
-    field('Spell attack roll bonus').value = signed(mods[idx] + pb);
   }
+  const dex = shown('Dexterity modifier');
+  if (dex !== null) field('Initiative').value = signed(dex);
 }
 
-document.addEventListener('input', e => {
-  if (SOURCES.includes(e.target.getAttribute('aria-label'))) update();
-});
+document.addEventListener('input', e => { if (e.target.closest?.('.page')) update(); });
 
 // ---------- pickers (UI: vendor/picker.js + views from the Roll20 Utils extension) ----------
 const DATA = window.SHEET_DATA || { spells: [], feats: [], backgrounds: [], species: [] };
@@ -143,7 +126,6 @@ function applyClass(c) {
   field('Class').value = named(c.name);
   // Short English names (Wis) are what the spellcasting-ability parser reads in English.
   field('Spellcasting ability').value = c.sa ? named({ zh: c.sa.zh, en: c.sa.en }) : '';
-  if (!c.sa) ['Spell ability modifier', 'Spell saving throw DC', 'Spell attack roll bonus'].forEach(l => (field(l).value = ''));
   if (!toNum(field('Level').value)) field('Level').value = 1;
   Object.keys(ABIL_KEYS).forEach(k => {
     const ab = ABIL_KEYS[k];
@@ -176,83 +158,7 @@ function openClassPicker() {
   });
 }
 
-// ----- spells -----
-const SPELL_NAME = /^Spell (card|list) (\d+) name$/;
-
-// Key points for the list view's one-line details, from the spell's data fields:
-// attack / save (with the sheet's current bonus and DC), damage, healing (+ spellcasting modifier
-// where the spell adds it), upcast dice and cantrip scaling, plus the full effect text when the
-// spell has no damage or healing.
-function spellSummary(s) {
-  const plusMod = s.addSpellMod ? tx(' + 施法调整值', ' + spell mod') : '';
-  const atk = field('Spell attack roll bonus').value.trim(), dc = field('Spell saving throw DC').value.trim();
-  const parts = [], note = window.SPELL_NOTES?.[s.id];
-  if (s.attack === 'Ranged' || s.attack === 'Melee') {
-    parts.push(tx(s.attack === 'Ranged' ? '远程法术攻击' : '近战法术攻击', `${s.attack} spell attack`) + (atk ? ` ${atk}` : ''));
-  }
-  if (s.save) {
-    const ab = t(R20U.ABILITY_NAMES[s.save]) || s.save, ok = t(s.saveSuccess);
-    parts.push(tx(`${ab}豁免${dc ? ` DC${dc}` : ''}${ok ? `（成功：${ok}）` : ''}`, `${ab} save${dc ? ` DC ${dc}` : ''}${ok ? ` (success: ${ok})` : ''}`));
-  }
-  if (s.damage) parts.push(`${s.damage}${plusMod} ${t(s.damageType)}`.trim());
-  if (s.damage2) parts.push(`${s.damage2} ${t(s.damageType2)}`.trim());
-  if (s.healing) parts.push(tx(`治疗 ${s.healing}${plusMod}`, `Heals ${s.healing}${plusMod}`));
-  else if (s.addSpellMod && !s.damage && !note) parts.push(tx('加施法调整值', 'adds spell mod'));
-  if (s.upcast) parts.push(tx(`升环 +${s.upcast.count}${s.upcast.die}/环`, `Upcast +${s.upcast.count}${s.upcast.die}/slot`));
-  if (s.cantripProgression === 'Cantrip Dice') parts.push(tx('5/11/17 级伤害骰增加', 'more dice at Lv5/11/17'));
-  if (s.cantripProgression === 'Cantrip Beam') parts.push(tx('5/11/17 级光束增加', 'more beams at Lv5/11/17'));
-  // Effect-only spells (no damage or healing): add the one-line note (spell-notes.js), else the first sentence.
-  if (!s.damage && !s.healing) parts.push(note ? tx(note.zh, note.en) : t(s.description).split(/(?<=[。.])\s*|\n/)[0]);
-  return parts.join(' · ');
-}
-
-function fillSpell(kind, n, s) {
-  const f = k => field(`Spell ${kind} ${n} ${k}`);
-  const dur = (s.concentration ? R20U.spellView.TEXT[prefs.lang].concPrefix : '') + t(s.duration);
-  const desc = [t(s.materials) && `${tx('材料：', 'Material: ')}${t(s.materials)}`, t(s.description), t(s.higherLevels)].filter(Boolean).join('\n');
-  f('level').value = s.level;
-  f('name').value = f('name').title = named(s.name);
-  f('casting time').value = t(s.castingTime).split(/[，,]/)[0];
-  f('range').value = t(s.range);
-  f('components').value = ['v', 's', 'm'].filter(c => s.components[c]).map(c => c.toUpperCase()).join(', ');
-  if (kind === 'card') f('description').value = `${dur}\n${desc}`;
-  else { f('remark').value = dur; f('details').value = spellSummary(s); autoGrow(f('details')); }
-}
-
-function openSpellPicker(input) {
-  const [, kind, n] = input.getAttribute('aria-label').match(SPELL_NAME);
-  // A level already typed on the card/row narrows the list, like the extension's per-level sections.
-  const lv = toNum(field(`Spell ${kind} ${n} level`).value);
-  const items = DATA.spells.filter(s => lv === null || s.level === lv).sort((a, b) => a.level - b.level || byName(a, b));
-  if (!items.length) return noData();
-  const others = [...document.querySelectorAll(`[aria-label^="Spell ${kind} "][aria-label$=" name"]`)]
-    .filter(el => el !== input).map(el => nameIn(el.value, items)).filter(Boolean);
-  const detected = currentClass && R20U.SPELL_CLASSES.includes(currentClass.en) ? [currentClass.en] : [];
-  const view = R20U.spellView;
-  R20U.openPicker({
-    ...pickerBase(),
-    module: 'spells',
-    css: view.CSS + '.lvl { margin-left: 8px; font-size: 11px; color: #fff; background: #555; border-radius: 8px; padding: 0 6px; }',
-    title: lv === null ? { zh: '选择法术', en: 'Pick a spell' } : lv === 0 ? { zh: '选择戏法', en: 'Pick a cantrip' } : { zh: `选择 ${lv} 环法术`, en: `Pick a level ${lv} spell` },
-    items,
-    text: view.TEXT,
-    renderRow: (s, ctx) => {
-      const r = view.renderRow(s, ctx);
-      r.line1.unshift(R20U.span('lvl', s.level ? tx(`${s.level}环`, `Lv${s.level}`) : tx('戏法', 'Cantrip')));
-      return r;
-    },
-    renderDetails: view.renderDetails,
-    chips: {
-      options: R20U.SPELL_CLASSES.map(c => ({ key: c, label: R20U.CLASS_NAMES[c] })),
-      selected: detected,
-      detected,
-      test: (s, sel) => s.classes?.some(c => sel.has(c)),
-    },
-    currentName: nameIn(input.value, items),
-    chosenNames: others,
-    onPick: s => fillSpell(kind, n, s),
-  });
-}
+// ----- spells: spells.js -----
 
 // ----- feats -----
 // Feats with variants (Magic Initiate) become one entry per variant, as in the extension.
@@ -356,9 +262,6 @@ function addPickButton(input, open, title) {
 addPickButton(field('Class'), openClassPicker, '选择职业 Pick a class');
 document.querySelectorAll('[aria-label="Race"]').forEach(el => addPickButton(el, openSpeciesPicker, '选择种族 Pick a race'));
 addPickButton(field('Background'), openBackgroundPicker, '选择背景 Pick a background');
-document.querySelectorAll('[aria-label$=" name"]').forEach(el => {
-  if (SPELL_NAME.test(el.getAttribute('aria-label'))) addPickButton(el, openSpellPicker, '选择法术 Pick a spell');
-});
 
 // List-view spell details: wrap and grow with the text.
 const autoGrow = el => { el.style.height = 'auto'; el.style.height = `${el.scrollHeight}px`; };
