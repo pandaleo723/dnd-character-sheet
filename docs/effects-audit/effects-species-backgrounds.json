@@ -1,0 +1,276 @@
+{
+  "species": [
+    {
+      "id": "aasimar|xphb",
+      "name": "Aasimar",
+      "effects": [],
+      "structuredInData": ["speed", "size", "senses", "resist"],
+      "newTargets": [],
+      "notes": "No sheet number changes. Celestial Revelation flight speed, Inner Radiance damage, Necrotic Shroud save DC and Healing Hands are situational or activated; skipped. Darkvision and resistances skipped by scope."
+    },
+    {
+      "id": "dragonborn|xphb",
+      "name": "Dragonborn",
+      "effects": [],
+      "structuredInData": ["speed", "size", "senses", "resist", "lineages"],
+      "newTargets": [],
+      "notes": "No sheet number changes. Breath Weapon damage, Draconic Flight speed and Damage Resistance are activated or situational; skipped. Resistance is per lineage and already structured."
+    },
+    {
+      "id": "dwarf|xphb",
+      "name": "Dwarf",
+      "effects": [
+        { "add": "max_hp", "value": "level" }
+      ],
+      "structuredInData": ["speed", "size", "senses", "resist"],
+      "newTargets": ["max_hp"],
+      "notes": "Dwarven Toughness: HP max +1 at level 1 and +1 per level gained, so total = level. Only text in description; no structured field. Stonecunning tremorsense, Poison advantage and Darkvision skipped."
+    },
+    {
+      "id": "elf|xphb",
+      "name": "Elf",
+      "effects": [
+        { "set": "proficiency:<chosen>", "value": "1", "choose": ["insight", "perception", "survival"] },
+        { "set": "speed", "value": "35", "if": "elf_lineage == 'wood elf'" }
+      ],
+      "structuredInData": ["speed", "size", "senses", "resist", "lineages[].speed"],
+      "newTargets": ["proficiency:<skill>", "speed", "elf_lineage"],
+      "notes": "Keen Senses (structured as text only): proficiency in Insight, Perception or Survival, player picks one. Perception pick changes passive perception. Wood Elf speed 35 is already structured at lineages[].speed, so use that and drop the second effect to avoid double source. elf_lineage is an invented condition variable. Fey Ancestry, Trance and lineage spells skipped."
+    },
+    {
+      "id": "gnome|xphb",
+      "name": "Gnome",
+      "effects": [],
+      "structuredInData": ["speed", "size", "senses", "resist", "lineages"],
+      "newTargets": [],
+      "notes": "No sheet number changes. Gnomish Cunning is advantage only; Rock Gnome Tiny device AC 5 belongs to a companion item, not the PC's AC, so skipped. Lineage spells skipped."
+    },
+    {
+      "id": "goliath|xphb",
+      "name": "Goliath",
+      "effects": [],
+      "structuredInData": ["speed", "size", "senses", "resist", "lineages[].speed"],
+      "newTargets": [],
+      "notes": "Base speed 35 already structured at species and every lineages[].speed. Large Form +10 speed is a temporary activated effect, skipped as situational. Giant Ancestry damage and Stone's Endurance reduction skipped."
+    },
+    {
+      "id": "halfling|xphb",
+      "name": "Halfling",
+      "effects": [],
+      "structuredInData": ["speed", "size", "senses", "resist"],
+      "newTargets": [],
+      "notes": "No sheet number changes. Brave, Luck and Naturally Stealthy are advantage or reroll effects; skipped."
+    },
+    {
+      "id": "human|xphb",
+      "name": "Human",
+      "effects": [
+        { "set": "proficiency:<chosen>", "value": "1", "choose": ["acrobatics", "animal_handling", "arcana", "athletics", "deception", "history", "insight", "intimidation", "investigation", "medicine", "nature", "perception", "performance", "persuasion", "religion", "sleight_of_hand", "stealth", "survival"] }
+      ],
+      "structuredInData": ["speed", "size", "senses", "resist"],
+      "newTargets": ["proficiency:<skill>"],
+      "notes": "Skillful: one skill of choice, so chosen-skill proficiency. Resourceful (Heroic Inspiration) skipped. Versatile grants an Origin feat that the player picks; its numeric effect depends on that feat, not on this trait, so it is not listed here."
+    },
+    {
+      "id": "orc|xphb",
+      "name": "Orc",
+      "effects": [],
+      "structuredInData": ["speed", "size", "senses", "resist"],
+      "newTargets": [],
+      "notes": "No sheet number changes. Adrenaline Rush temporary HP is an activated effect, skipped. Relentless Endurance is a one-time 1 HP drop, skipped."
+    },
+    {
+      "id": "tiefling|xphb",
+      "name": "Tiefling",
+      "effects": [],
+      "structuredInData": ["speed", "size", "senses", "resist", "lineages"],
+      "newTargets": [],
+      "notes": "No sheet number changes. Fiendish Legacy resistance and spells skipped. Otherworldly Presence is a spell."
+    }
+  ],
+  "backgrounds": [
+    {
+      "id": "acolyte|xphb",
+      "name": "Acolyte",
+      "effects": [
+        { "add": "<chosen>_score", "value": "2", "choose": ["int", "wis", "cha"] },
+        { "add": "<chosen>_score", "value": "1", "choose": ["int", "wis", "cha"] },
+        { "set": "proficiency:insight", "value": "1" },
+        { "set": "proficiency:religion", "value": "1" }
+      ],
+      "notes": "Ability +2/+1 must go to two different abilities from the list. Feat Magic Initiate (Cleric) is spells only, no sheet number."
+    },
+    {
+      "id": "artisan|xphb",
+      "name": "Artisan",
+      "effects": [
+        { "add": "<chosen>_score", "value": "2", "choose": ["str", "dex", "int"] },
+        { "add": "<chosen>_score", "value": "1", "choose": ["str", "dex", "int"] },
+        { "set": "proficiency:investigation", "value": "1" },
+        { "set": "proficiency:persuasion", "value": "1" }
+      ],
+      "notes": "+2/+1 must be two different abilities. Feat Crafter has no sheet number."
+    },
+    {
+      "id": "charlatan|xphb",
+      "name": "Charlatan",
+      "effects": [
+        { "add": "<chosen>_score", "value": "2", "choose": ["dex", "con", "cha"] },
+        { "add": "<chosen>_score", "value": "1", "choose": ["dex", "con", "cha"] },
+        { "set": "proficiency:deception", "value": "1" },
+        { "set": "proficiency:sleight_of_hand", "value": "1" },
+        { "set": "proficiency:<chosen>", "value": "1", "choose": ["acrobatics", "animal_handling", "arcana", "athletics", "deception", "history", "insight", "intimidation", "investigation", "medicine", "nature", "perception", "performance", "persuasion", "religion", "sleight_of_hand", "stealth", "survival"], "count": 3 }
+      ],
+      "notes": "Feat Skilled grants any 3 skills or tools. Only skill picks counted here (tools are not numbers); choose count 3 is a new field. Whether Skilled picks must be distinct from the fixed skills is not in data, so verify. Background skills are the fixed Deception and Sleight of Hand."
+    },
+    {
+      "id": "criminal|xphb",
+      "name": "Criminal",
+      "effects": [
+        { "add": "<chosen>_score", "value": "2", "choose": ["dex", "con", "int"] },
+        { "add": "<chosen>_score", "value": "1", "choose": ["dex", "con", "int"] },
+        { "set": "proficiency:sleight_of_hand", "value": "1" },
+        { "set": "proficiency:stealth", "value": "1" },
+        { "add": "initiative_bonus", "value": "prof_bonus" }
+      ],
+      "notes": "Feat Alert (from data id alert|xphb): Initiative +prof_bonus. The feat effect text is not in the data file; taken from 2024 rules, verify. initiative_bonus is a new target."
+    },
+    {
+      "id": "entertainer|xphb",
+      "name": "Entertainer",
+      "effects": [
+        { "add": "<chosen>_score", "value": "2", "choose": ["str", "dex", "cha"] },
+        { "add": "<chosen>_score", "value": "1", "choose": ["str", "dex", "cha"] },
+        { "set": "proficiency:acrobatics", "value": "1" },
+        { "set": "proficiency:performance", "value": "1" }
+      ],
+      "notes": "+2/+1 must be two different abilities. Feat Musician has no sheet number."
+    },
+    {
+      "id": "farmer|xphb",
+      "name": "Farmer",
+      "effects": [
+        { "add": "<chosen>_score", "value": "2", "choose": ["str", "con", "wis"] },
+        { "add": "<chosen>_score", "value": "1", "choose": ["str", "con", "wis"] },
+        { "set": "proficiency:animal_handling", "value": "1" },
+        { "set": "proficiency:nature", "value": "1" },
+        { "add": "max_hp", "value": "2*level" }
+      ],
+      "notes": "Feat Tough: HP max +2 per level, from 2024 rules (not in data text). max_hp is a new target."
+    },
+    {
+      "id": "guard|xphb",
+      "name": "Guard",
+      "effects": [
+        { "add": "<chosen>_score", "value": "2", "choose": ["str", "int", "wis"] },
+        { "add": "<chosen>_score", "value": "1", "choose": ["str", "int", "wis"] },
+        { "set": "proficiency:athletics", "value": "1" },
+        { "set": "proficiency:perception", "value": "1" },
+        { "add": "initiative_bonus", "value": "prof_bonus" }
+      ],
+      "notes": "Perception proficiency changes passive perception. Feat Alert: Initiative +prof_bonus (2024 rules, verify)."
+    },
+    {
+      "id": "guide|xphb",
+      "name": "Guide",
+      "effects": [
+        { "add": "<chosen>_score", "value": "2", "choose": ["dex", "con", "wis"] },
+        { "add": "<chosen>_score", "value": "1", "choose": ["dex", "con", "wis"] },
+        { "set": "proficiency:stealth", "value": "1" },
+        { "set": "proficiency:survival", "value": "1" }
+      ],
+      "notes": "Feat Magic Initiate (Druid) is spells only."
+    },
+    {
+      "id": "hermit|xphb",
+      "name": "Hermit",
+      "effects": [
+        { "add": "<chosen>_score", "value": "2", "choose": ["con", "wis", "cha"] },
+        { "add": "<chosen>_score", "value": "1", "choose": ["con", "wis", "cha"] },
+        { "set": "proficiency:medicine", "value": "1" },
+        { "set": "proficiency:religion", "value": "1" }
+      ],
+      "notes": "Feat Healer has no sheet number (healing is a kit action)."
+    },
+    {
+      "id": "merchant|xphb",
+      "name": "Merchant",
+      "effects": [
+        { "add": "<chosen>_score", "value": "2", "choose": ["con", "int", "cha"] },
+        { "add": "<chosen>_score", "value": "1", "choose": ["con", "int", "cha"] },
+        { "set": "proficiency:animal_handling", "value": "1" },
+        { "set": "proficiency:persuasion", "value": "1" }
+      ],
+      "notes": "Feat Lucky has no sheet number here (luck points are a tracker, not a calc)."
+    },
+    {
+      "id": "noble|xphb",
+      "name": "Noble",
+      "effects": [
+        { "add": "<chosen>_score", "value": "2", "choose": ["str", "int", "cha"] },
+        { "add": "<chosen>_score", "value": "1", "choose": ["str", "int", "cha"] },
+        { "set": "proficiency:history", "value": "1" },
+        { "set": "proficiency:persuasion", "value": "1" },
+        { "set": "proficiency:<chosen>", "value": "1", "choose": ["acrobatics", "animal_handling", "arcana", "athletics", "deception", "history", "insight", "intimidation", "investigation", "medicine", "nature", "perception", "performance", "persuasion", "religion", "sleight_of_hand", "stealth", "survival"], "count": 3 }
+      ],
+      "notes": "Feat Skilled: any 3 skills or tools; skill picks only, count 3 is a new field. Same distinct-from-fixed-skills caveat as Charlatan."
+    },
+    {
+      "id": "sage|xphb",
+      "name": "Sage",
+      "effects": [
+        { "add": "<chosen>_score", "value": "2", "choose": ["con", "int", "wis"] },
+        { "add": "<chosen>_score", "value": "1", "choose": ["con", "int", "wis"] },
+        { "set": "proficiency:arcana", "value": "1" },
+        { "set": "proficiency:history", "value": "1" }
+      ],
+      "notes": "Feat Magic Initiate (Wizard) is spells only."
+    },
+    {
+      "id": "sailor|xphb",
+      "name": "Sailor",
+      "effects": [
+        { "add": "<chosen>_score", "value": "2", "choose": ["str", "dex", "wis"] },
+        { "add": "<chosen>_score", "value": "1", "choose": ["str", "dex", "wis"] },
+        { "set": "proficiency:acrobatics", "value": "1" },
+        { "set": "proficiency:perception", "value": "1" },
+        { "add": "<chosen>_score", "value": "1", "choose": ["str", "dex"] }
+      ],
+      "notes": "Feat Tavern Brawler (2024 rules, verify): +1 to Strength or Dexterity, max 20. This is an extra ASI, so it is a second add on top of the background +2/+1. Perception proficiency changes passive perception."
+    },
+    {
+      "id": "scribe|xphb",
+      "name": "Scribe",
+      "effects": [
+        { "add": "<chosen>_score", "value": "2", "choose": ["dex", "int", "wis"] },
+        { "add": "<chosen>_score", "value": "1", "choose": ["dex", "int", "wis"] },
+        { "set": "proficiency:investigation", "value": "1" },
+        { "set": "proficiency:perception", "value": "1" },
+        { "set": "proficiency:<chosen>", "value": "1", "choose": ["acrobatics", "animal_handling", "arcana", "athletics", "deception", "history", "insight", "intimidation", "investigation", "medicine", "nature", "perception", "performance", "persuasion", "religion", "sleight_of_hand", "stealth", "survival"], "count": 3 }
+      ],
+      "notes": "Feat Skilled: any 3 skills or tools; skill picks only. Perception proficiency changes passive perception."
+    },
+    {
+      "id": "soldier|xphb",
+      "name": "Soldier",
+      "effects": [
+        { "add": "<chosen>_score", "value": "2", "choose": ["str", "dex", "con"] },
+        { "add": "<chosen>_score", "value": "1", "choose": ["str", "dex", "con"] },
+        { "set": "proficiency:athletics", "value": "1" },
+        { "set": "proficiency:intimidation", "value": "1" }
+      ],
+      "notes": "Feat Savage Attacker has no sheet number (damage reroll)."
+    },
+    {
+      "id": "wayfarer|xphb",
+      "name": "Wayfarer",
+      "effects": [
+        { "add": "<chosen>_score", "value": "2", "choose": ["dex", "wis", "cha"] },
+        { "add": "<chosen>_score", "value": "1", "choose": ["dex", "wis", "cha"] },
+        { "set": "proficiency:insight", "value": "1" },
+        { "set": "proficiency:stealth", "value": "1" }
+      ],
+      "notes": "Feat Lucky has no sheet number here."
+    }
+  ]
+}

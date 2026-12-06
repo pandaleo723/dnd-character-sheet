@@ -1,0 +1,418 @@
+{
+  "features": [
+    {
+      "id": "boon of fortitude|xphb",
+      "name": "Boon of Fortitude / 超凡强韧之恩惠",
+      "effects": [
+        {
+          "add": "max_hp",
+          "value": "40"
+        }
+      ],
+      "newTargets": [
+        "max_hp"
+      ],
+      "notes": "Extra Con-mod healing per regain not modeled (resource-like)."
+    },
+    {
+      "id": "boon of skill|xphb",
+      "name": "Boon of Skill / 博学多才之恩惠",
+      "effects": [
+        {
+          "add": "all_skills",
+          "value": "prof_bonus",
+          "if": "not_proficient"
+        },
+        {
+          "add": "expertise:<skill>",
+          "value": "prof_bonus",
+          "choose": [
+            "expertise:acrobatics",
+            "expertise:animal_handling",
+            "expertise:arcana",
+            "expertise:athletics",
+            "expertise:deception",
+            "expertise:history",
+            "expertise:insight",
+            "expertise:intimidation",
+            "expertise:investigation",
+            "expertise:medicine",
+            "expertise:nature",
+            "expertise:perception",
+            "expertise:performance",
+            "expertise:persuasion",
+            "expertise:religion",
+            "expertise:sleight_of_hand",
+            "expertise:stealth",
+            "expertise:survival"
+          ]
+        }
+      ],
+      "newTargets": [
+        "expertise:<skill>"
+      ],
+      "notes": "Proficiency in all skills, plus Expertise in one skill."
+    },
+    {
+      "id": "boon of speed|xphb",
+      "name": "Boon of Speed / 神行无拘之恩惠",
+      "effects": [
+        {
+          "add": "speed",
+          "value": "30"
+        }
+      ],
+      "newTargets": [
+        "speed"
+      ],
+      "notes": "Escape Artist not numeric."
+    },
+    {
+      "id": "defense|xphb",
+      "name": "Defense / 防御",
+      "effects": [
+        {
+          "add": "ac",
+          "value": "1",
+          "if": "wearing_armor"
+        }
+      ],
+      "newTargets": [
+        "ac",
+        "wearing_armor (condition)"
+      ],
+      "notes": "Light, Medium or Heavy armor only; not Shield or unarmored."
+    },
+    {
+      "id": "ability score improvement|xphb",
+      "name": "Ability Score Improvement / 属性值提升",
+      "effects": [
+        {
+          "add": "<ability>_score",
+          "value": "2",
+          "choose": [
+            "str_score",
+            "dex_score",
+            "con_score",
+            "int_score",
+            "wis_score",
+            "cha_score"
+          ]
+        }
+      ],
+      "newTargets": [
+        "str_score",
+        "dex_score",
+        "con_score",
+        "int_score",
+        "wis_score",
+        "cha_score"
+      ],
+      "notes": "+2 to one chosen ability, or +1 to two (split pair not expressible). Cap of 20 not expressible. Repeatable is a separate pick."
+    },
+    {
+      "id": "keen mind|xphb",
+      "name": "Keen Mind / 敏锐心灵",
+      "effects": [
+        {
+          "add": "<skill>_bonus",
+          "value": "prof_bonus",
+          "if": "not_proficient",
+          "choose": [
+            "arcana_bonus",
+            "history_bonus",
+            "investigation_bonus",
+            "nature_bonus",
+            "religion_bonus"
+          ]
+        },
+        {
+          "add": "expertise:<skill>",
+          "value": "prof_bonus",
+          "if": "proficient",
+          "choose": [
+            "expertise:arcana",
+            "expertise:history",
+            "expertise:investigation",
+            "expertise:nature",
+            "expertise:religion"
+          ]
+        }
+      ],
+      "newTargets": [
+        "expertise:<skill>",
+        "proficient (condition)"
+      ],
+      "notes": "Pick one of Arcana/History/Investigation/Nature/Religion. Proficiency if not proficient, else Expertise."
+    },
+    {
+      "id": "medium armor master|xphb",
+      "name": "Medium Armor Master / 中甲大师",
+      "effects": [
+        {
+          "add": "ac",
+          "value": "1",
+          "if": "wearing_medium_armor and dex_score >= 16"
+        }
+      ],
+      "newTargets": [
+        "ac",
+        "wearing_medium_armor (condition)"
+      ],
+      "notes": "Medium armor Dex cap rises from +2 to +3 at Dex 16+. Modeled as +1 delta; engine may prefer a cap variable."
+    },
+    {
+      "id": "observant|xphb",
+      "name": "Observant / 观察力",
+      "effects": [
+        {
+          "add": "<skill>_bonus",
+          "value": "prof_bonus",
+          "if": "not_proficient",
+          "choose": [
+            "insight_bonus",
+            "investigation_bonus",
+            "perception_bonus"
+          ]
+        },
+        {
+          "add": "expertise:<skill>",
+          "value": "prof_bonus",
+          "if": "proficient",
+          "choose": [
+            "expertise:insight",
+            "expertise:investigation",
+            "expertise:perception"
+          ]
+        }
+      ],
+      "newTargets": [
+        "expertise:<skill>",
+        "proficient (condition)"
+      ],
+      "notes": "Pick one of Insight/Investigation/Perception. Proficiency if not proficient, else Expertise. Quick Search not numeric."
+    },
+    {
+      "id": "resilient|xphb",
+      "name": "Resilient / 强健身心",
+      "effects": [
+        {
+          "add": "<abbr>_save_bonus",
+          "value": "prof_bonus",
+          "if": "not_proficient",
+          "choose": [
+            "str_save_bonus",
+            "dex_save_bonus",
+            "con_save_bonus",
+            "int_save_bonus",
+            "wis_save_bonus",
+            "cha_save_bonus"
+          ]
+        }
+      ],
+      "newTargets": [],
+      "notes": "Save proficiency in chosen ability. Data text omits the +1 ability increase that 2024 Resilient grants; not added (flag)."
+    },
+    {
+      "id": "skill expert|xphb",
+      "name": "Skill Expert / 技艺专家",
+      "effects": [
+        {
+          "add": "<skill>_bonus",
+          "value": "prof_bonus",
+          "if": "not_proficient",
+          "choose": [
+            "acrobatics_bonus",
+            "animal_handling_bonus",
+            "arcana_bonus",
+            "athletics_bonus",
+            "deception_bonus",
+            "history_bonus",
+            "insight_bonus",
+            "intimidation_bonus",
+            "investigation_bonus",
+            "medicine_bonus",
+            "nature_bonus",
+            "perception_bonus",
+            "performance_bonus",
+            "persuasion_bonus",
+            "religion_bonus",
+            "sleight_of_hand_bonus",
+            "stealth_bonus",
+            "survival_bonus"
+          ]
+        },
+        {
+          "add": "expertise:<skill>",
+          "value": "prof_bonus",
+          "if": "proficient",
+          "choose": [
+            "expertise:acrobatics",
+            "expertise:animal_handling",
+            "expertise:arcana",
+            "expertise:athletics",
+            "expertise:deception",
+            "expertise:history",
+            "expertise:insight",
+            "expertise:intimidation",
+            "expertise:investigation",
+            "expertise:medicine",
+            "expertise:nature",
+            "expertise:perception",
+            "expertise:performance",
+            "expertise:persuasion",
+            "expertise:religion",
+            "expertise:sleight_of_hand",
+            "expertise:stealth",
+            "expertise:survival"
+          ]
+        }
+      ],
+      "newTargets": [
+        "expertise:<skill>",
+        "proficient (condition)"
+      ],
+      "notes": "One skill proficiency pick plus one Expertise pick (on a proficient skill). Modeled as two effects."
+    },
+    {
+      "id": "speedy|xphb",
+      "name": "Speedy / 飙速跑者",
+      "effects": [
+        {
+          "add": "speed",
+          "value": "10"
+        }
+      ],
+      "newTargets": [
+        "speed"
+      ],
+      "notes": "Dash/Agile Movement not numeric."
+    },
+    {
+      "id": "alert|xphb",
+      "name": "Alert / 警觉",
+      "effects": [
+        {
+          "add": "initiative",
+          "value": "prof_bonus"
+        }
+      ],
+      "newTargets": [
+        "initiative"
+      ],
+      "notes": "Optional: only when rolling Initiative. Modeled as always-on; needs an optional toggle if sheet must allow opting out."
+    },
+    {
+      "id": "skilled|xphb",
+      "name": "Skilled / 熟习",
+      "effects": [
+        {
+          "add": "<skill>_bonus",
+          "value": "prof_bonus",
+          "if": "not_proficient",
+          "choose": [
+            "acrobatics_bonus",
+            "animal_handling_bonus",
+            "arcana_bonus",
+            "athletics_bonus",
+            "deception_bonus",
+            "history_bonus",
+            "insight_bonus",
+            "intimidation_bonus",
+            "investigation_bonus",
+            "medicine_bonus",
+            "nature_bonus",
+            "perception_bonus",
+            "performance_bonus",
+            "persuasion_bonus",
+            "religion_bonus",
+            "sleight_of_hand_bonus",
+            "stealth_bonus",
+            "survival_bonus"
+          ]
+        }
+      ],
+      "newTargets": [],
+      "notes": "Three skill-or-tool picks per feat, repeatable. Tool proficiency not modeled; count of 3 not enforced by format."
+    },
+    {
+      "id": "tough|xphb",
+      "name": "Tough / 健壮",
+      "effects": [
+        {
+          "add": "max_hp",
+          "value": "2*level"
+        }
+      ],
+      "newTargets": [
+        "max_hp"
+      ],
+      "notes": "Total 2 per character level, whichever level Tough was taken at."
+    }
+  ],
+  "noNumericEffect": [
+    "boon of combat prowess|xphb",
+    "boon of dimensional travel|xphb",
+    "boon of energy resistance|xphb",
+    "boon of fate|xphb",
+    "boon of irresistible offense|xphb",
+    "boon of recovery|xphb",
+    "boon of spell recall|xphb",
+    "boon of the night spirit|xphb",
+    "boon of truesight|xphb",
+    "archery|xphb",
+    "blind fighting|xphb",
+    "dueling|xphb",
+    "great weapon fighting|xphb",
+    "interception|xphb",
+    "protection|xphb",
+    "thrown weapon fighting|xphb",
+    "two-weapon fighting|xphb",
+    "unarmed fighting|xphb",
+    "blessed warrior|xphb",
+    "druidic warrior|xphb",
+    "actor|xphb",
+    "athlete|xphb",
+    "charger|xphb",
+    "chef|xphb",
+    "crossbow expert|xphb",
+    "crusher|xphb",
+    "defensive duelist|xphb",
+    "dual wielder|xphb",
+    "durable|xphb",
+    "elemental adept|xphb",
+    "fey-touched|xphb",
+    "grappler|xphb",
+    "great weapon master|xphb",
+    "heavily armored|xphb",
+    "heavy armor master|xphb",
+    "inspiring leader|xphb",
+    "lightly armored|xphb",
+    "mage slayer|xphb",
+    "martial weapon training|xphb",
+    "moderately armored|xphb",
+    "mounted combatant|xphb",
+    "piercer|xphb",
+    "poisoner|xphb",
+    "polearm master|xphb",
+    "ritual caster|xphb",
+    "sentinel|xphb",
+    "shadow-touched|xphb",
+    "sharpshooter|xphb",
+    "shield master|xphb",
+    "skulker|xphb",
+    "slasher|xphb",
+    "spell sniper|xphb",
+    "telekinetic|xphb",
+    "telepathic|xphb",
+    "war caster|xphb",
+    "weapon master|xphb",
+    "crafter|xphb",
+    "healer|xphb",
+    "lucky|xphb",
+    "magic initiate|xphb",
+    "musician|xphb",
+    "savage attacker|xphb",
+    "tavern brawler|xphb"
+  ]
+}

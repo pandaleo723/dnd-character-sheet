@@ -1,5 +1,6 @@
 // Character state: the whole sheet as one JSON object, for export/import (and later saving/sharing).
 // Shape (version 2): { app: 'dnd-sheet', version: 2, savedAt, fields: { "<aria-label>": value },
+//   bonuses: { "Nature": [{ n: 'Magician', op: '+'|'='|'>='|'<=', v: '{max(1, wis_mod)}' }] } (save/skill bonus rows, vars.js; optional),
 //   features: ['magician|druid|xphb', ...] (active feature ids, features.js; optional),
 //   layout: 'classic' | 'alt', view: 'list' | 'cards', extraPages, spells: { list: [...], cards: [...] } }
 // - Text fields store their raw text (formulas like "DC {spell_save_dc}" stay as typed), checkboxes store booleans.
@@ -34,7 +35,7 @@ function getCharacter() {
     else if (!isAuto(el) && rawOf(el) !== '') fields[key] = rawOf(el);
   }
   for (const [key, btn] of profButtons()) if (btn.dataset.p !== '0') fields[key] = +btn.dataset.p;
-  return { app: CHAR_APP, version: CHAR_VERSION, savedAt: new Date().toISOString(), fields, features: getFeatures(), ...getSpellState() };
+  return { app: CHAR_APP, version: CHAR_VERSION, savedAt: new Date().toISOString(), fields, bonuses: getBonuses(), features: getFeatures(), ...getSpellState() };
 }
 
 // Version 1 kept each spell row/card as separate fields: "Spell list 3 name", "Spell card 2 description", ...
@@ -75,6 +76,14 @@ function setCharacter(data) {
   }
   if (v1) Object.keys(f).filter(k => /^Spell (list|card) \d+ /.test(k)).forEach(k => used.add(k));
   setSpellState(v1 ? spellsFromV1(f) : data);
+  // Early saves kept one bonus formula per save/skill as a field ("Nature bonus"): becomes one "+" row.
+  const oldBonuses = {};
+  for (const name of LINE_NAMES) {
+    const v = f[`${name} bonus`];
+    if (typeof v === 'string' && v.trim()) oldBonuses[name] = [{ n: '', op: '+', v }];
+    if (`${name} bonus` in f) used.add(`${name} bonus`);
+  }
+  setBonuses({ ...oldBonuses, ...data.bonuses });
   setFeatures(data.features);
   update();
   return Object.keys(f).filter(k => !used.has(k)).length;

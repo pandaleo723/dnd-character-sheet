@@ -1,0 +1,1031 @@
+{
+  "items": [
+    {
+      "id": "quarterstaff of the acrobat|xdmg",
+      "name": "Quarterstaff of the Acrobat / 杂技长棍",
+      "attunement": true,
+      "effects": [],
+      "fromStructuredField": null,
+      "notes": "+5 AC reaction vs one attack. Not modeled."
+    },
+    {
+      "id": "staff of power|xdmg",
+      "name": "Staff of Power / 威力法杖",
+      "attunement": true,
+      "effects": [
+        {
+          "add": "ac",
+          "value": "2",
+          "if": "attuned"
+        },
+        {
+          "add": "all_saves",
+          "value": "2",
+          "if": "attuned"
+        },
+        {
+          "add": "spell_attack",
+          "value": "2",
+          "if": "attuned"
+        }
+      ],
+      "fromStructuredField": null,
+      "notes": "+2 AC, saves and spell attack while attuned."
+    },
+    {
+      "id": "staff of the magi|xdmg",
+      "name": "Staff of the Magi / 贤者法杖",
+      "attunement": true,
+      "effects": [
+        {
+          "add": "spell_attack",
+          "value": "2",
+          "if": "attuned"
+        }
+      ],
+      "fromStructuredField": null,
+      "notes": "Spell attack +2. Advantage on saves vs spells not modeled."
+    },
+    {
+      "id": "staff of the woodlands|xdmg",
+      "name": "Staff of the Woodlands / 丛林法杖",
+      "attunement": true,
+      "effects": [
+        {
+          "add": "spell_attack",
+          "value": "2",
+          "if": "attuned"
+        }
+      ],
+      "fromStructuredField": null,
+      "notes": "Spell attack +2."
+    },
+    {
+      "id": "thunderous greatclub|xdmg",
+      "name": "Thunderous Greatclub / 雷霆巨棒",
+      "attunement": true,
+      "effects": [
+        {
+          "min": "str_score",
+          "value": "20",
+          "if": "attuned"
+        }
+      ],
+      "fromStructuredField": null,
+      "notes": "STR floor 20 while attuned."
+    },
+    {
+      "id": "armor of invulnerability|xdmg",
+      "name": "Armor of Invulnerability / 坚不可摧护甲",
+      "attunement": true,
+      "effects": [
+        {
+          "set": "base_ac",
+          "value": "18",
+          "if": "attuned"
+        }
+      ],
+      "fromStructuredField": "armor.ac",
+      "notes": "Base AC 18 heavy armor (structured), STR 15 requirement not modeled."
+    },
+    {
+      "id": "black dragon scale mail|xdmg",
+      "name": "Black Dragon Scale Mail / 黑龙鳞甲",
+      "attunement": true,
+      "effects": [
+        {
+          "set": "base_ac",
+          "value": "14 + min(dex_mod, 2)",
+          "if": "attuned"
+        }
+      ],
+      "fromStructuredField": "armor.ac",
+      "notes": "Base AC 14 medium armor, Dex cap +2 (structured). Resistance not modeled."
+    },
+    {
+      "id": "blue dragon scale mail|xdmg",
+      "name": "Blue Dragon Scale Mail / 蓝龙鳞甲",
+      "attunement": true,
+      "effects": [
+        {
+          "set": "base_ac",
+          "value": "14 + min(dex_mod, 2)",
+          "if": "attuned"
+        }
+      ],
+      "fromStructuredField": "armor.ac",
+      "notes": "Base AC 14 medium armor, Dex cap +2 (structured). Resistance not modeled."
+    },
+    {
+      "id": "brass dragon scale mail|xdmg",
+      "name": "Brass Dragon Scale Mail / 黄铜龙鳞甲",
+      "attunement": true,
+      "effects": [
+        {
+          "set": "base_ac",
+          "value": "14 + min(dex_mod, 2)",
+          "if": "attuned"
+        }
+      ],
+      "fromStructuredField": "armor.ac",
+      "notes": "Base AC 14 medium armor, Dex cap +2 (structured). Resistance not modeled."
+    },
+    {
+      "id": "bronze dragon scale mail|xdmg",
+      "name": "Bronze Dragon Scale Mail / 青铜龙鳞甲",
+      "attunement": true,
+      "effects": [
+        {
+          "set": "base_ac",
+          "value": "14 + min(dex_mod, 2)",
+          "if": "attuned"
+        }
+      ],
+      "fromStructuredField": "armor.ac",
+      "notes": "Base AC 14 medium armor, Dex cap +2 (structured). Resistance not modeled."
+    },
+    {
+      "id": "copper dragon scale mail|xdmg",
+      "name": "Copper Dragon Scale Mail / 赤铜龙鳞甲",
+      "attunement": true,
+      "effects": [
+        {
+          "set": "base_ac",
+          "value": "14 + min(dex_mod, 2)",
+          "if": "attuned"
+        }
+      ],
+      "fromStructuredField": "armor.ac",
+      "notes": "Base AC 14 medium armor, Dex cap +2 (structured). Resistance not modeled."
+    },
+    {
+      "id": "glamoured studded leather|xdmg",
+      "name": "Glamoured Studded Leather / 幻惑镶钉皮甲",
+      "attunement": false,
+      "effects": [
+        {
+          "set": "base_ac",
+          "value": "12 + dex_mod"
+        },
+        {
+          "add": "ac",
+          "value": "1"
+        }
+      ],
+      "fromStructuredField": "armor.ac",
+      "notes": "Base AC 12 light armor (structured) plus +1 while worn."
+    },
+    {
+      "id": "gold dragon scale mail|xdmg",
+      "name": "Gold Dragon Scale Mail / 金龙鳞甲",
+      "attunement": true,
+      "effects": [
+        {
+          "set": "base_ac",
+          "value": "14 + min(dex_mod, 2)",
+          "if": "attuned"
+        }
+      ],
+      "fromStructuredField": "armor.ac",
+      "notes": "Base AC 14 medium armor, Dex cap +2 (structured). Resistance not modeled."
+    },
+    {
+      "id": "green dragon scale mail|xdmg",
+      "name": "Green Dragon Scale Mail / 绿龙鳞甲",
+      "attunement": true,
+      "effects": [
+        {
+          "set": "base_ac",
+          "value": "14 + min(dex_mod, 2)",
+          "if": "attuned"
+        }
+      ],
+      "fromStructuredField": "armor.ac",
+      "notes": "Base AC 14 medium armor, Dex cap +2 (structured). Resistance not modeled."
+    },
+    {
+      "id": "red dragon scale mail|xdmg",
+      "name": "Red Dragon Scale Mail / 红龙鳞甲",
+      "attunement": true,
+      "effects": [
+        {
+          "set": "base_ac",
+          "value": "14 + min(dex_mod, 2)",
+          "if": "attuned"
+        }
+      ],
+      "fromStructuredField": "armor.ac",
+      "notes": "Base AC 14 medium armor, Dex cap +2 (structured). Resistance not modeled."
+    },
+    {
+      "id": "silver dragon scale mail|xdmg",
+      "name": "Silver Dragon Scale Mail / 银龙鳞甲",
+      "attunement": true,
+      "effects": [
+        {
+          "set": "base_ac",
+          "value": "14 + min(dex_mod, 2)",
+          "if": "attuned"
+        }
+      ],
+      "fromStructuredField": "armor.ac",
+      "notes": "Base AC 14 medium armor, Dex cap +2 (structured). Resistance not modeled."
+    },
+    {
+      "id": "white dragon scale mail|xdmg",
+      "name": "White Dragon Scale Mail / 白龙鳞甲",
+      "attunement": true,
+      "effects": [
+        {
+          "set": "base_ac",
+          "value": "14 + min(dex_mod, 2)",
+          "if": "attuned"
+        }
+      ],
+      "fromStructuredField": "armor.ac",
+      "notes": "Base AC 14 medium armor, Dex cap +2 (structured). Resistance not modeled."
+    },
+    {
+      "id": "arrow-catching shield|xdmg",
+      "name": "Arrow-Catching Shield / 吸矢盾",
+      "attunement": true,
+      "effects": [],
+      "fromStructuredField": null,
+      "notes": "+2 AC only vs ranged attacks. Not modeled."
+    },
+    {
+      "id": "shield of the cavalier|xdmg",
+      "name": "Shield of the Cavalier / 骑士之盾",
+      "attunement": true,
+      "effects": [
+        {
+          "add": "ac",
+          "value": "2",
+          "if": "attuned"
+        }
+      ],
+      "fromStructuredField": null,
+      "notes": "+2 AC while holding the shield; sheet must gate on equipped shield."
+    },
+    {
+      "id": "potion of cloud giant strength|xdmg",
+      "name": "Potion of Cloud Giant Strength / 云巨人之力药水",
+      "attunement": false,
+      "effects": [
+        {
+          "min": "str_score",
+          "value": "27"
+        }
+      ],
+      "fromStructuredField": null,
+      "notes": "STR floor 27 for 1 hour (temporary). Needs duration toggle."
+    },
+    {
+      "id": "potion of fire giant strength|xdmg",
+      "name": "Potion of Fire Giant Strength / 火巨人之力药水",
+      "attunement": false,
+      "effects": [
+        {
+          "min": "str_score",
+          "value": "25"
+        }
+      ],
+      "fromStructuredField": null,
+      "notes": "STR floor 25 for 1 hour (temporary). Needs duration toggle."
+    },
+    {
+      "id": "potion of frost giant strength|xdmg",
+      "name": "Potion of Frost Giant Strength / 霜巨人之力药水",
+      "attunement": false,
+      "effects": [
+        {
+          "min": "str_score",
+          "value": "23"
+        }
+      ],
+      "fromStructuredField": null,
+      "notes": "STR floor 23 for 1 hour (temporary). Needs duration toggle."
+    },
+    {
+      "id": "potion of hill giant strength|xdmg",
+      "name": "Potion of Hill Giant Strength / 山丘巨人之力药水",
+      "attunement": false,
+      "effects": [
+        {
+          "min": "str_score",
+          "value": "21"
+        }
+      ],
+      "fromStructuredField": null,
+      "notes": "STR floor 21 for 1 hour (temporary). Needs duration toggle."
+    },
+    {
+      "id": "potion of stone giant strength|xdmg",
+      "name": "Potion of Stone Giant Strength / 石巨人之力药水",
+      "attunement": false,
+      "effects": [
+        {
+          "min": "str_score",
+          "value": "23"
+        }
+      ],
+      "fromStructuredField": null,
+      "notes": "STR floor 23 for 1 hour (temporary). Needs duration toggle."
+    },
+    {
+      "id": "potion of storm giant strength|xdmg",
+      "name": "Potion of Storm Giant Strength / 风暴巨人之力药水",
+      "attunement": false,
+      "effects": [
+        {
+          "min": "str_score",
+          "value": "29"
+        }
+      ],
+      "fromStructuredField": null,
+      "notes": "STR floor 29 for 1 hour (temporary). Needs duration toggle."
+    },
+    {
+      "id": "ring of protection|xdmg",
+      "name": "Ring of Protection / 防护戒指",
+      "attunement": true,
+      "effects": [
+        {
+          "add": "ac",
+          "value": "1",
+          "if": "attuned"
+        },
+        {
+          "add": "all_saves",
+          "value": "1",
+          "if": "attuned"
+        }
+      ],
+      "fromStructuredField": null,
+      "notes": "+1 AC and saves while attuned."
+    },
+    {
+      "id": "rod of alertness|xdmg",
+      "name": "Rod of Alertness / 警示权杖",
+      "attunement": true,
+      "effects": [],
+      "fromStructuredField": null,
+      "notes": "Only conditional: +1 AC/saves in Bright Light from the rod. Not modeled. Advantage not numeric."
+    },
+    {
+      "id": "+1 wand of the war mage|xdmg",
+      "name": "+1 Wand of the War Mage / +1 战法师魔杖",
+      "attunement": true,
+      "effects": [
+        {
+          "add": "spell_attack",
+          "value": "1",
+          "if": "attuned"
+        }
+      ],
+      "fromStructuredField": null,
+      "notes": "Spell attack bonus while attuned. Ignores half cover not modeled."
+    },
+    {
+      "id": "+2 wand of the war mage|xdmg",
+      "name": "+2 Wand of the War Mage / +2 战法师魔杖",
+      "attunement": true,
+      "effects": [
+        {
+          "add": "spell_attack",
+          "value": "2",
+          "if": "attuned"
+        }
+      ],
+      "fromStructuredField": null,
+      "notes": "Spell attack bonus while attuned. Ignores half cover not modeled."
+    },
+    {
+      "id": "+3 wand of the war mage|xdmg",
+      "name": "+3 Wand of the War Mage / +3 战法师魔杖",
+      "attunement": true,
+      "effects": [
+        {
+          "add": "spell_attack",
+          "value": "3",
+          "if": "attuned"
+        }
+      ],
+      "fromStructuredField": null,
+      "notes": "Spell attack bonus while attuned. Ignores half cover not modeled."
+    },
+    {
+      "id": "amulet of health|xdmg",
+      "name": "Amulet of Health / 健康护符",
+      "attunement": true,
+      "effects": [
+        {
+          "min": "con_score",
+          "value": "19",
+          "if": "attuned"
+        }
+      ],
+      "fromStructuredField": null,
+      "notes": "CON floor 19."
+    },
+    {
+      "id": "belt of cloud giant strength|xdmg",
+      "name": "Belt of Cloud Giant Strength / 云巨人之力腰带",
+      "attunement": true,
+      "effects": [
+        {
+          "min": "str_score",
+          "value": "27",
+          "if": "attuned"
+        }
+      ],
+      "fromStructuredField": null,
+      "notes": "STR floor 27 while attuned."
+    },
+    {
+      "id": "belt of dwarvenkind|xdmg",
+      "name": "Belt of Dwarvenkind / 矮人腰带",
+      "attunement": true,
+      "effects": [
+        {
+          "add": "con_score",
+          "value": "min(2, max(0, 20 - con_score))",
+          "if": "attuned"
+        }
+      ],
+      "fromStructuredField": null,
+      "notes": "CON +2 capped at 20 (Toughness). Advantage not modeled."
+    },
+    {
+      "id": "belt of fire giant strength|xdmg",
+      "name": "Belt of Fire Giant Strength / 火巨人力量腰带",
+      "attunement": true,
+      "effects": [
+        {
+          "min": "str_score",
+          "value": "25",
+          "if": "attuned"
+        }
+      ],
+      "fromStructuredField": null,
+      "notes": "STR floor 25 while attuned."
+    },
+    {
+      "id": "belt of frost giant strength|xdmg",
+      "name": "Belt of Frost Giant Strength / 霜巨人力量腰带",
+      "attunement": true,
+      "effects": [
+        {
+          "min": "str_score",
+          "value": "23",
+          "if": "attuned"
+        }
+      ],
+      "fromStructuredField": null,
+      "notes": "STR floor 23 while attuned."
+    },
+    {
+      "id": "belt of hill giant strength|xdmg",
+      "name": "Belt of Hill Giant Strength / 山丘巨人力量腰带",
+      "attunement": true,
+      "effects": [
+        {
+          "min": "str_score",
+          "value": "21",
+          "if": "attuned"
+        }
+      ],
+      "fromStructuredField": null,
+      "notes": "STR floor 21 while attuned."
+    },
+    {
+      "id": "belt of stone giant strength|xdmg",
+      "name": "Belt of Stone Giant Strength / 石巨人力量腰带",
+      "attunement": true,
+      "effects": [
+        {
+          "min": "str_score",
+          "value": "23",
+          "if": "attuned"
+        }
+      ],
+      "fromStructuredField": null,
+      "notes": "STR floor 23 while attuned."
+    },
+    {
+      "id": "belt of storm giant strength|xdmg",
+      "name": "Belt of Storm Giant Strength / 风暴巨人力量腰带",
+      "attunement": true,
+      "effects": [
+        {
+          "min": "str_score",
+          "value": "29",
+          "if": "attuned"
+        }
+      ],
+      "fromStructuredField": null,
+      "notes": "STR floor 29 while attuned."
+    },
+    {
+      "id": "boots of speed|xdmg",
+      "name": "Boots of Speed / 速度之靴",
+      "attunement": true,
+      "effects": [],
+      "fromStructuredField": null,
+      "notes": "Speed doubles on Bonus Action activation only. Not modeled as passive."
+    },
+    {
+      "id": "boots of striding and springing|xdmg",
+      "name": "Boots of Striding and Springing / 跑跳之靴",
+      "attunement": true,
+      "effects": [
+        {
+          "min": "speed",
+          "value": "30",
+          "if": "attuned"
+        }
+      ],
+      "fromStructuredField": null,
+      "notes": "Speed floor 30 while attuned."
+    },
+    {
+      "id": "bracers of defense|xdmg",
+      "name": "Bracers of Defense / 防御护腕",
+      "attunement": true,
+      "effects": [
+        {
+          "add": "ac",
+          "value": "2",
+          "if": "attuned"
+        }
+      ],
+      "fromStructuredField": null,
+      "notes": "+2 AC only with no armor and no shield; sheet must gate."
+    },
+    {
+      "id": "cloak of protection|xdmg",
+      "name": "Cloak of Protection / 防护斗篷",
+      "attunement": true,
+      "effects": [
+        {
+          "add": "ac",
+          "value": "1",
+          "if": "attuned"
+        },
+        {
+          "add": "all_saves",
+          "value": "1",
+          "if": "attuned"
+        }
+      ],
+      "fromStructuredField": null,
+      "notes": "+1 AC and saves while attuned."
+    },
+    {
+      "id": "deck of many things|xdmg",
+      "name": "Deck of Many Things / 万象无常牌",
+      "attunement": false,
+      "effects": [],
+      "fromStructuredField": null,
+      "notes": "Random card effects, ability swaps not modeled."
+    },
+    {
+      "id": "gauntlets of ogre power|xdmg",
+      "name": "Gauntlets of Ogre Power / 食人魔力量护手",
+      "attunement": true,
+      "effects": [
+        {
+          "min": "str_score",
+          "value": "19",
+          "if": "attuned"
+        }
+      ],
+      "fromStructuredField": null,
+      "notes": "STR floor 19."
+    },
+    {
+      "id": "gloves of swimming and climbing|xdmg",
+      "name": "Gloves of Swimming and Climbing / 攀泳手套",
+      "attunement": true,
+      "effects": [
+        {
+          "add": "athletics_bonus",
+          "value": "5",
+          "if": "attuned"
+        }
+      ],
+      "fromStructuredField": null,
+      "notes": "+5 Athletics only for climb/swim checks; sheet must gate."
+    },
+    {
+      "id": "gloves of thievery|xdmg",
+      "name": "Gloves of Thievery / 窃贼手套",
+      "attunement": false,
+      "effects": [
+        {
+          "add": "sleight_of_hand_bonus",
+          "value": "5"
+        }
+      ],
+      "fromStructuredField": null,
+      "notes": "+5 Sleight of Hand."
+    },
+    {
+      "id": "headband of intellect|xdmg",
+      "name": "Headband of Intellect / 智力头带",
+      "attunement": true,
+      "effects": [
+        {
+          "min": "int_score",
+          "value": "19",
+          "if": "attuned"
+        }
+      ],
+      "fromStructuredField": null,
+      "notes": "INT floor 19."
+    },
+    {
+      "id": "horseshoes of speed|xdmg",
+      "name": "Horseshoes of Speed / 加速马蹄铁",
+      "attunement": false,
+      "effects": [
+        {
+          "add": "speed",
+          "value": "30"
+        }
+      ],
+      "fromStructuredField": null,
+      "notes": "+30 speed only when all four shoes on same creature."
+    },
+    {
+      "id": "ioun stone, agility|xdmg",
+      "name": "Ioun Stone, Agility / 艾恩石, 机敏",
+      "attunement": true,
+      "effects": [
+        {
+          "add": "dex_score",
+          "value": "min(2, max(0, 20 - dex_score))",
+          "if": "attuned"
+        }
+      ],
+      "fromStructuredField": null,
+      "notes": "DEX +2 capped at 20 while orbiting."
+    },
+    {
+      "id": "ioun stone, fortitude|xdmg",
+      "name": "Ioun Stone, Fortitude / 艾恩石, 坚韧",
+      "attunement": true,
+      "effects": [
+        {
+          "add": "con_score",
+          "value": "min(2, max(0, 20 - con_score))",
+          "if": "attuned"
+        }
+      ],
+      "fromStructuredField": null,
+      "notes": "CON +2 capped at 20 while orbiting."
+    },
+    {
+      "id": "ioun stone, insight|xdmg",
+      "name": "Ioun Stone, Insight / 艾恩石, 洞悉",
+      "attunement": true,
+      "effects": [
+        {
+          "add": "wis_score",
+          "value": "min(2, max(0, 20 - wis_score))",
+          "if": "attuned"
+        }
+      ],
+      "fromStructuredField": null,
+      "notes": "WIS +2 capped at 20 while orbiting."
+    },
+    {
+      "id": "ioun stone, intellect|xdmg",
+      "name": "Ioun Stone, Intellect / 艾恩石, 才智",
+      "attunement": true,
+      "effects": [
+        {
+          "add": "int_score",
+          "value": "min(2, max(0, 20 - int_score))",
+          "if": "attuned"
+        }
+      ],
+      "fromStructuredField": null,
+      "notes": "INT +2 capped at 20 while orbiting."
+    },
+    {
+      "id": "ioun stone, leadership|xdmg",
+      "name": "Ioun Stone, Leadership / 艾恩石, 统御",
+      "attunement": true,
+      "effects": [
+        {
+          "add": "cha_score",
+          "value": "min(2, max(0, 20 - cha_score))",
+          "if": "attuned"
+        }
+      ],
+      "fromStructuredField": null,
+      "notes": "CHA +2 capped at 20 while orbiting."
+    },
+    {
+      "id": "ioun stone, mastery|xdmg",
+      "name": "Ioun Stone, Mastery / 艾恩石, 精通",
+      "attunement": true,
+      "effects": [
+        {
+          "add": "prof_bonus",
+          "value": "1",
+          "if": "attuned"
+        }
+      ],
+      "fromStructuredField": null,
+      "notes": "+1 proficiency bonus while orbiting."
+    },
+    {
+      "id": "ioun stone, protection|xdmg",
+      "name": "Ioun Stone, Protection / 艾恩石, 防护",
+      "attunement": true,
+      "effects": [
+        {
+          "add": "ac",
+          "value": "1",
+          "if": "attuned"
+        }
+      ],
+      "fromStructuredField": null,
+      "notes": "+1 AC while orbiting."
+    },
+    {
+      "id": "ioun stone, strength|xdmg",
+      "name": "Ioun Stone, Strength / 艾恩石, 力量",
+      "attunement": true,
+      "effects": [
+        {
+          "add": "str_score",
+          "value": "min(2, max(0, 20 - str_score))",
+          "if": "attuned"
+        }
+      ],
+      "fromStructuredField": null,
+      "notes": "STR +2 capped at 20 while orbiting."
+    },
+    {
+      "id": "manual of bodily health|xdmg",
+      "name": "Manual of Bodily Health / 强身手册",
+      "attunement": false,
+      "effects": [
+        {
+          "add": "con_score",
+          "value": "min(2, max(0, 30 - con_score))"
+        }
+      ],
+      "fromStructuredField": null,
+      "notes": "Permanent +2 after 48h study (max 30). One-time adjustment, not a worn toggle."
+    },
+    {
+      "id": "manual of gainful exercise|xdmg",
+      "name": "Manual of Gainful Exercise / 健体手册",
+      "attunement": false,
+      "effects": [
+        {
+          "add": "str_score",
+          "value": "min(2, max(0, 30 - str_score))"
+        }
+      ],
+      "fromStructuredField": null,
+      "notes": "Permanent +2 after 48h study (max 30). One-time adjustment, not a worn toggle."
+    },
+    {
+      "id": "manual of quickness of action|xdmg",
+      "name": "Manual of Quickness of Action / 灵巧手册",
+      "attunement": false,
+      "effects": [
+        {
+          "add": "dex_score",
+          "value": "min(2, max(0, 30 - dex_score))"
+        }
+      ],
+      "fromStructuredField": null,
+      "notes": "Permanent +2 after 48h study (max 30). One-time adjustment, not a worn toggle."
+    },
+    {
+      "id": "robe of stars|xdmg",
+      "name": "Robe of Stars / 星辰法袍",
+      "attunement": true,
+      "effects": [
+        {
+          "add": "all_saves",
+          "value": "1",
+          "if": "attuned"
+        }
+      ],
+      "fromStructuredField": null,
+      "notes": "+1 saves while attuned."
+    },
+    {
+      "id": "robe of the archmagi|xdmg",
+      "name": "Robe of the Archmagi / 大法师法袍",
+      "attunement": true,
+      "effects": [
+        {
+          "add": "spell_save_dc",
+          "value": "2",
+          "if": "attuned"
+        },
+        {
+          "add": "spell_attack",
+          "value": "2",
+          "if": "attuned"
+        },
+        {
+          "set": "base_ac",
+          "value": "15 + dex_mod",
+          "if": "attuned"
+        }
+      ],
+      "fromStructuredField": null,
+      "notes": "+2 spell save DC and spell attack. Base AC 15 + Dex only when wearing no armor; sheet must gate."
+    },
+    {
+      "id": "scarab of protection|xdmg",
+      "name": "Scarab of Protection / 防护圣甲虫",
+      "attunement": true,
+      "effects": [
+        {
+          "add": "ac",
+          "value": "1",
+          "if": "attuned"
+        }
+      ],
+      "fromStructuredField": null,
+      "notes": "+1 AC while attuned. Save advantage not modeled."
+    },
+    {
+      "id": "stone of good luck|xdmg",
+      "name": "Stone of Good Luck / 吉运之石",
+      "attunement": true,
+      "effects": [
+        {
+          "add": "all_saves",
+          "value": "1",
+          "if": "attuned"
+        },
+        {
+          "add": "all_checks",
+          "value": "1",
+          "if": "attuned"
+        }
+      ],
+      "fromStructuredField": null,
+      "notes": "+1 ability checks and saves while attuned."
+    },
+    {
+      "id": "talisman of pure good|xdmg",
+      "name": "Talisman of Pure Good / 纯善护符",
+      "attunement": true,
+      "effects": [
+        {
+          "add": "spell_attack",
+          "value": "2",
+          "if": "attuned"
+        }
+      ],
+      "fromStructuredField": null,
+      "notes": "+2 spell attack while attuned."
+    },
+    {
+      "id": "talisman of ultimate evil|xdmg",
+      "name": "Talisman of Ultimate Evil / 至恶护符",
+      "attunement": true,
+      "effects": [
+        {
+          "add": "spell_attack",
+          "value": "2",
+          "if": "attuned"
+        }
+      ],
+      "fromStructuredField": null,
+      "notes": "+2 spell attack while attuned."
+    },
+    {
+      "id": "tome of clear thought|xdmg",
+      "name": "Tome of Clear Thought / 静思卷册",
+      "attunement": false,
+      "effects": [
+        {
+          "add": "int_score",
+          "value": "min(2, max(0, 30 - int_score))"
+        }
+      ],
+      "fromStructuredField": null,
+      "notes": "Permanent +2 after 48h study (max 30). One-time adjustment, not a worn toggle."
+    },
+    {
+      "id": "tome of leadership and influence|xdmg",
+      "name": "Tome of Leadership and Influence / 统御卷册",
+      "attunement": false,
+      "effects": [
+        {
+          "add": "cha_score",
+          "value": "min(2, max(0, 30 - cha_score))"
+        }
+      ],
+      "fromStructuredField": null,
+      "notes": "Permanent +2 after 48h study (max 30). One-time adjustment, not a worn toggle."
+    },
+    {
+      "id": "tome of understanding|xdmg",
+      "name": "Tome of Understanding / 通晓卷册",
+      "attunement": false,
+      "effects": [
+        {
+          "add": "wis_score",
+          "value": "min(2, max(0, 30 - wis_score))"
+        }
+      ],
+      "fromStructuredField": null,
+      "notes": "Permanent +2 after 48h study (max 30). One-time adjustment, not a worn toggle."
+    }
+  ],
+  "newTargets": [
+    {
+      "target": "ac",
+      "ops": [
+        "add"
+      ],
+      "meaning": "bonus to Armor Class"
+    },
+    {
+      "target": "base_ac",
+      "ops": [
+        "set"
+      ],
+      "meaning": "base AC when wearing this armor (may overlap existing armor logic)"
+    },
+    {
+      "target": "all_saves",
+      "ops": [
+        "add"
+      ],
+      "meaning": "adds to all six <abbr>_save_bonus"
+    },
+    {
+      "target": "all_checks",
+      "ops": [
+        "add"
+      ],
+      "meaning": "adds to all six ability checks (raw, not skills)"
+    },
+    {
+      "target": "str_score..cha_score",
+      "ops": [
+        "min",
+        "add"
+      ],
+      "meaning": "ability score floor or bonus (existing variables used as targets)"
+    },
+    {
+      "target": "speed",
+      "ops": [
+        "min",
+        "add"
+      ],
+      "meaning": "walking speed"
+    },
+    {
+      "target": "spell_attack",
+      "ops": [
+        "add"
+      ],
+      "meaning": "spell attack bonus"
+    },
+    {
+      "target": "spell_save_dc",
+      "ops": [
+        "add"
+      ],
+      "meaning": "spell save DC"
+    },
+    {
+      "target": "prof_bonus",
+      "ops": [
+        "add"
+      ],
+      "meaning": "proficiency bonus"
+    },
+    {
+      "target": "sleight_of_hand_bonus / athletics_bonus",
+      "ops": [
+        "add"
+      ],
+      "meaning": "existing <skill>_bonus, key names assumed"
+    }
+  ],
+  "counts": {
+    "magic": 320,
+    "withEffects": 63,
+    "conditionalNoEffect": 5,
+    "structuredArmorBase": 12,
+    "unmatchedSpecKeys": []
+  }
+}

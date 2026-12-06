@@ -349,7 +349,16 @@ table { border-collapse: collapse; width: 100%; }
 .page input.has-bonus { color: #1a5fb4; }
 @media print { .page input.has-bonus { color: inherit; } }
 .bp-sum { margin: 0 2mm 1.5mm; color: #555; white-space: nowrap; }
-.pop .vt-raw { width: 60mm; font: 8.5pt monospace; border: 1px solid #ccc; border-radius: .8mm; padding: .8mm 1mm; margin: 0 2mm 1.5mm; display: block; }
+.bp-rows { display: flex; flex-direction: column; gap: 1mm; margin: 0 2mm 1.5mm; }
+.bp-row { display: flex; align-items: center; gap: 1mm; }
+.bp-row input { font: 8.5pt sans-serif; border: 1px solid #ccc; border-radius: .8mm; padding: .8mm 1mm; background: #fff; }
+.bp-row .bp-name { width: 28mm; }
+.bp-row .vt-raw { width: 48mm; font-family: monospace; }
+.bp-op { width: 6mm; height: 6mm; padding: 0; border: 1px solid #999; border-radius: 1mm; background: #f4f4f4; font-weight: bold; }
+.bp-del { border: 0; background: none; color: #999; padding: 0 1mm; }
+.bp-del:hover { color: #b5121b; }
+.bp-add { margin: 0 2mm 1mm; border: 1px dashed #999; background: #fff; border-radius: 1mm; padding: .8mm 2mm; }
+.bp-sum.tpl-err { color: #c00; }
 
 /* sheet zoom (settings panel): scales the pages only, not the panel; print is always 100% */
 .page, .page-tools { zoom: var(--sheet-zoom, 1); }

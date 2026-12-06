@@ -2,7 +2,7 @@
 // A character stores only the ids of its active features (data.features in character.js), not text:
 // the sheet's text fields are free text and are never parsed. Turn features on in the ✨ tab of the settings panel.
 // Effect: { add: <target>, value: "{formula}", if?: 'not_proficient' }
-//   target: a save/skill bonus variable from vars.js (nature_bonus, wis_save_bonus, ...) or 'all_skills'.
+//   target: a save/skill variable from vars.js (nature, wis_save, ...) or 'all_skills'.
 //   Several effects on one target are summed; each shows as its own line in the save/skill popup.
 // shortcut: only "add" effects on saves/skills for now; add set/min/max and HP/AC targets when a feature needs them.
 // Uses VAR_OF, renderRaw(), toNum(), tx(), showTab() from vars.js / app.js.
@@ -11,8 +11,8 @@ const FEATURES = [
   {
     id: 'magician|druid|xphb', name: { zh: '原初秩序：术师', en: 'Primal Order: Magician' }, src: { zh: '德鲁伊 1级', en: 'Druid 1' },
     effects: [
-      { add: 'arcana_bonus', value: '{max(1, wis_mod)}' },
-      { add: 'nature_bonus', value: '{max(1, wis_mod)}' },
+      { add: 'arcana', value: '{max(1, wis_mod)}' },
+      { add: 'nature', value: '{max(1, wis_mod)}' },
     ],
   },
   {
@@ -32,7 +32,7 @@ const setFeatures = ids => {
 
 // Effects on one save/skill line: [{ name, value, err }] (value is a number, 0 on error).
 function lineEffects(line) {
-  const target = VAR_OF.get(line.querySelector('.bonus'));
+  const target = VAR_OF.get(line.querySelector('input'));
   const isSkill = !!line.closest('.sk'), proficient = line.querySelector('.pf').dataset.p !== '0';
   const out = [];
   for (const id of activeFeatures) {

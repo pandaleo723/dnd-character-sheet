@@ -31,12 +31,14 @@ Object.assign(VARS, {
   spell_attack: { label: 'Spell attack roll bonus', zh: '法术攻击加值', auto: () => '{spell_mod + prof_bonus}', signed: true },
 });
 
-// Save/skill bonuses (hidden inputs added by app.js): "Nature bonus" -> nature_bonus, "Wisdom saving throw bonus" -> wis_save_bonus.
-document.querySelectorAll('.page .line .bonus').forEach(el => {
-  const label = el.getAttribute('aria-label'), base = label.replace(/ bonus$/, '');
-  const save = ABILITIES.findIndex(a => base === `${a} saving throw`);
-  const name = save >= 0 ? `${ABBR[save]}_save_bonus` : `${base.toLowerCase().replace(/ /g, '_')}_bonus`;
-  VARS[name] = { label, get zh() { return save >= 0 ? `${ABIL_ZH[save]}豁免加值` : `${SHEET_ZH[base] ?? base}加值`; } };
+// Save/skill totals (read-only, calculated by update()): "Nature" -> {nature}, "Wisdom saving throw" -> {wis_save}.
+// Their bonuses are edited in the popup that opens when the number on the sheet is clicked.
+const LINES = [...document.querySelectorAll('.page .sv .line, .page .sk .line')];
+const lineName = line => line.querySelector('input').getAttribute('aria-label');
+LINES.forEach(line => {
+  const label = lineName(line), save = ABILITIES.findIndex(a => label === `${a} saving throw`);
+  const name = save >= 0 ? `${ABBR[save]}_save` : label.toLowerCase().replace(/ /g, '_');
+  VARS[name] = { label, readonly: true, signed: true, get zh() { return save >= 0 ? `${ABIL_ZH[save]}豁免` : SHEET_ZH[label] ?? label; } };
 });
 
 const varEl = name => field(VARS[name].label);
@@ -183,6 +185,7 @@ function buildVarTable() {
     input.setAttribute('aria-label', `${name} formula`);
     const reset = Object.assign(document.createElement('button'), { type: 'button', textContent: '↺', title: tx('恢复自动计算', 'Back to auto') });
     if (!v.auto) reset.hidden = true;
+    if (v.readonly) Object.assign(input, { disabled: true, placeholder: tx('点击表上的数值来加加值', 'Click the number on the sheet for bonuses') });
     input.addEventListener('change', () => { setRaw(varEl(name), input.value); update(); });
     reset.addEventListener('click', () => { setRaw(varEl(name), ''); update(); });
     const td = (...kids) => { const c = document.createElement('td'); c.append(...kids); return c; };
@@ -208,7 +211,7 @@ function refreshVarTable() {
     r.val.textContent = err ? '⚠' : text;
     r.tr.classList.toggle('err', !!err);
     r.tr.title = err;
-    if (r.input !== document.activeElement) r.input.value = rawOf(el);
+    if (r.input !== document.activeElement && !VARS[r.name].readonly) r.input.value = rawOf(el);
     r.reset.disabled = isAuto(el);
   }
 }
@@ -227,33 +230,87 @@ voTabs.forEach(b => b.addEventListener('click', () => { setPanel(true); showTab(
 voToggle.addEventListener('click', () => { if (voToggle.getAttribute('aria-expanded') === 'true') showTab('vo-body'); });
 langSelect.addEventListener('change', () => { if (!varsPanel.hidden) buildVarTable(); });
 
-// Clicking a save/skill total opens its breakdown with a wide bonus input (same value as its Variables row).
-// Totals are always recalculated, so they are read-only on the sheet.
-function openBonusPop(line) {
-  const input = line.querySelector('input'), bonusEl = line.querySelector('.bonus');
-  const name = input.getAttribute('aria-label');
-  const ab = ABILITIES.find(a => field(`${a} score`).closest('.ab').contains(line));
-  const title = Object.assign(document.createElement('p'), { className: 'q', textContent: tx(SHEET_ZH[name] ?? `${ABIL_ZH[ABILITIES.indexOf(ab)]}豁免`, name) });
-  const sum = Object.assign(document.createElement('p'), { className: 'bp-sum' });
-  const box = Object.assign(document.createElement('input'), { className: 'vt-raw', value: rawOf(bonusEl), placeholder: '{max(1, wis_mod)}' });
-  box.setAttribute('aria-label', `${name} bonus formula`);
-  const showSum = () => {
-    const n = l => toNum(renderField(field(l)).text) ?? 0;
-    const p = +line.querySelector('.pf').dataset.p, b = renderField(bonusEl);
-    sum.textContent = [`${tx(ABIL_ZH[ABILITIES.indexOf(ab)], ab.slice(0, 3))} ${signed(n(`${ab} modifier`))}`,
-      p ? `${tx('熟练', 'Prof')} ${signed(p * n('Proficiency bonus'))}` : '',
-      ...lineEffects(line).map(e => `${e.name} ${e.err ? '⚠' : signed(e.value)}`),
-      b.text.trim() ? `${tx('加值', 'Bonus')} ${b.err ? '⚠' : signed(toNum(b.text) ?? 0)}` : ''].filter(Boolean).join(' · ') + ` = ${input.value}`;
-    sum.title = b.err;
-  };
-  box.addEventListener('input', () => { setRaw(bonusEl, box.value); update(); showSum(); });
-  const row = Object.assign(document.createElement('div'), { className: 'yn' });
-  row.append(popButton(tx('清除加值', 'Clear bonus'), () => { setRaw(bonusEl, ''); update(); }));
-  showPop(input, title, sum, box, row);
-  showSum();
-  box.focus();
+// ---- Save/skill bonus rows ----
+// Per save/skill, named rows: { "Nature": [{ n: 'Magician', op: '+', v: '{max(1, wis_mod)}' }, ...] } (saved in the character file).
+// op: '+' adds, '=' replaces ability + proficiency (highest wins), '>=' total is at least, '<=' total is at most.
+// Order: '=', then features (features.js) and '+', then '>=', then '<='.
+const OPS = ['+', '=', '>=', '<='], OP_ICON = { '+': '+', '=': '=', '>=': '≥', '<=': '≤' };
+const LINE_NAMES = new Set(LINES.map(lineName));
+let bonuses = {};
+const getBonuses = () => Object.fromEntries(Object.entries(bonuses)
+  .map(([k, rows]) => [k, rows.filter(r => r.n.trim() || r.v.trim())]).filter(([, rows]) => rows.length));
+function setBonuses(b) {
+  bonuses = {};
+  for (const [k, rows] of Object.entries(b && typeof b === 'object' ? b : {})) {
+    if (!LINE_NAMES.has(k) || !Array.isArray(rows)) continue;
+    bonuses[k] = rows.filter(r => r && typeof r === 'object').map(r => ({
+      n: typeof r.n === 'string' ? r.n : '', op: OPS.includes(r.op) ? r.op : '+', v: typeof r.v === 'string' ? r.v : '' }));
+  }
 }
-document.querySelectorAll('.page .sv .line, .page .sk .line').forEach(line => {
+
+// Total of one save/skill line from its ability modifier and the proficiency bonus.
+// Returns { total, parts: [[label, shown value]], err, has } ; has = any bonus row or feature applies.
+function lineTotal(line, mod, pb) {
+  const p = +line.querySelector('.pf').dataset.p, ab = ABILITIES.find(a => field(`${a} score`).closest('.ab').contains(line));
+  let err = '';
+  const rows = (bonuses[lineName(line)] ?? []).flatMap(r => {
+    const x = renderRaw(r.v), val = toNum(x.text);
+    if (x.err) err ||= x.err;
+    return x.err || val === null ? [] : [{ ...r, label: r.n.trim() || tx('加值', 'Bonus'), val }];
+  });
+  const of = op => rows.filter(r => r.op === op);
+  let total = mod + p * pb;
+  let parts = [[tx(ABIL_ZH[ABILITIES.indexOf(ab)], ab.slice(0, 3)), signed(mod)]];
+  if (p) parts.push([tx('熟练', 'Prof'), signed(p * pb)]);
+  const set = of('=').sort((a, b) => b.val - a.val)[0];
+  if (set) { total = set.val; parts = [[set.label, `=${set.val}`]]; }
+  const fx = lineEffects(line);
+  for (const e of fx) { total += e.value; parts.push([e.name, e.err ? '⚠' : signed(e.value)]); err ||= e.err; }
+  for (const r of of('+')) { total += r.val; parts.push([r.label, signed(r.val)]); }
+  for (const r of of('>=')) { total = Math.max(total, r.val); parts.push([r.label, `≥${r.val}`]); }
+  for (const r of of('<=')) { total = Math.min(total, r.val); parts.push([r.label, `≤${r.val}`]); }
+  return { total, parts, err, has: rows.length > 0 || fx.length > 0 };
+}
+
+// Clicking a save/skill total opens its breakdown and bonus rows. Totals are always recalculated, so they are read-only on the sheet.
+function openBonusPop(line) {
+  const input = line.querySelector('input'), name = lineName(line);
+  const title = Object.assign(document.createElement('p'), { className: 'q', textContent: tx(VARS[VAR_OF.get(input)].zh, name) });
+  const sum = Object.assign(document.createElement('p'), { className: 'bp-sum' });
+  const list = Object.assign(document.createElement('div'), { className: 'bp-rows' });
+  const mk = (tag, props) => Object.assign(document.createElement(tag), props);
+  const rows = () => (bonuses[name] ??= []);
+  const changed = () => { update(); showSum(); };
+  const showSum = () => {
+    const r = lineTotal(line, toNum(renderField(field(`${ABILITIES.find(a => field(`${a} score`).closest('.ab').contains(line))} modifier`)).text) ?? 0,
+      toNum(renderField(field('Proficiency bonus')).text) ?? 2);
+    sum.textContent = `${r.parts.map(([l, v]) => `${l} ${v}`).join(' · ')} = ${signed(r.total)}`;
+    sum.classList.toggle('tpl-err', !!r.err);
+    sum.title = r.err;
+  };
+  const drawRows = () => list.replaceChildren(...rows().map((r, i) => {
+    const op = mk('button', { type: 'button', className: 'bp-op', textContent: OP_ICON[r.op],
+      title: tx('+ 加 · = 设为 · ≥ 至少 · ≤ 至多（点击切换）', '+ add · = set · ≥ at least · ≤ at most (click to change)') });
+    op.addEventListener('click', () => { r.op = OPS[(OPS.indexOf(r.op) + 1) % OPS.length]; op.textContent = OP_ICON[r.op]; changed(); });
+    const n = mk('input', { className: 'bp-name', value: r.n, placeholder: tx('名称', 'Name') });
+    n.addEventListener('input', () => { r.n = n.value; showSum(); });
+    const v = mk('input', { className: 'vt-raw', value: r.v, placeholder: '{max(1, wis_mod)}' });
+    v.setAttribute('aria-label', `${name} bonus ${i + 1} formula`);
+    v.addEventListener('input', () => { r.v = v.value; changed(); });
+    const del = mk('button', { type: 'button', className: 'bp-del', textContent: '✕', title: tx('删除', 'Remove') });
+    del.addEventListener('click', () => { rows().splice(i, 1); drawRows(); changed(); });
+    const row = mk('div', { className: 'bp-row' });
+    row.append(op, n, v, del);
+    return row;
+  }));
+  const add = mk('button', { type: 'button', className: 'bp-add', textContent: tx('+ 加值', '+ Add bonus') });
+  add.addEventListener('click', () => { rows().push({ n: '', op: '+', v: '' }); drawRows(); list.lastChild.querySelector('.bp-name').focus(); });
+  drawRows();
+  showPop(input, title, sum, list, add);
+  showSum();
+  (list.querySelector('.vt-raw') ?? add).focus();
+}
+LINES.forEach(line => {
   const input = line.querySelector('input');
   input.readOnly = true;
   input.addEventListener('click', () => openBonusPop(line));

@@ -30,10 +30,6 @@ document.querySelectorAll('.sv .line, .sk .line').forEach(line => {
     update();
   });
   line.prepend(btn);
-  // Extra bonus (number or "{formula}", e.g. Magician's "{max(1, wis_mod)}"), edited in the skill's popup or the Variables tab.
-  const bonus = Object.assign(document.createElement('input'), { type: 'hidden', className: 'bonus' });
-  bonus.setAttribute('aria-label', `${name} bonus`);
-  line.append(bonus);
 });
 
 // Saves, skills, passive perception and initiative from the modifiers and proficiency bonus.
@@ -46,12 +42,9 @@ function update() {
     const mod = shown(`${ab} modifier`);
     if (mod === null) continue; // leave this ability's fields alone until it has a modifier
     field(`${ab} score`).closest('.ab').querySelectorAll('.line').forEach(line => {
-      const b = renderField(line.querySelector('.bonus')), input = line.querySelector('input');
-      const fx = lineEffects(line); // active features (features.js)
-      const total = mod + (+line.querySelector('.pf').dataset.p) * pb + (toNum(b.text) ?? 0) + fx.reduce((s, e) => s + e.value, 0);
+      const input = line.querySelector('input'), { total, err, has } = lineTotal(line, mod, pb); // bonus rows + features (vars.js)
       input.value = signed(total);
-      input.classList.toggle('has-bonus', b.text.trim() !== '' || fx.length > 0);
-      const err = b.err || fx.find(e => e.err)?.err || '';
+      input.classList.toggle('has-bonus', has);
       input.classList.toggle('tpl-err', !!err);
       input.title = err;
       if (line.querySelector('input').getAttribute('aria-label') === 'Perception') {

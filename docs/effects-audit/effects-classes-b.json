@@ -1,0 +1,923 @@
+{
+ "features": [
+  {
+   "id": "ability score improvement|monk|xphb||4",
+   "name": "Ability Score Improvement / 属性值提升",
+   "level": 4,
+   "subclass": null,
+   "effects": [],
+   "newTargets": [],
+   "notes": "Choice: +2 to one ability or +1 to two (cap 20), or take another feat. Encode as player choice on ability scores (add <abbr>_score); no fixed effect."
+  },
+  {
+   "id": "ability score improvement|monk|xphb||8",
+   "name": "Ability Score Improvement / 属性值提升",
+   "level": 8,
+   "subclass": null,
+   "effects": [],
+   "newTargets": [],
+   "notes": "Choice: +2 to one ability or +1 to two (cap 20), or take another feat. Encode as player choice on ability scores (add <abbr>_score); no fixed effect."
+  },
+  {
+   "id": "ability score improvement|monk|xphb||12",
+   "name": "Ability Score Improvement / 属性值提升",
+   "level": 12,
+   "subclass": null,
+   "effects": [],
+   "newTargets": [],
+   "notes": "Choice: +2 to one ability or +1 to two (cap 20), or take another feat. Encode as player choice on ability scores (add <abbr>_score); no fixed effect."
+  },
+  {
+   "id": "ability score improvement|monk|xphb||16",
+   "name": "Ability Score Improvement / 属性值提升",
+   "level": 16,
+   "subclass": null,
+   "effects": [],
+   "newTargets": [],
+   "notes": "Choice: +2 to one ability or +1 to two (cap 20), or take another feat. Encode as player choice on ability scores (add <abbr>_score); no fixed effect."
+  },
+  {
+   "id": "epic boon|monk|xphb||19",
+   "name": "Epic Boon / 传奇恩惠",
+   "level": 19,
+   "subclass": null,
+   "effects": [],
+   "newTargets": [],
+   "notes": "Choice: Epic Boon feat (typically +1 to one ability score, cap 30) or other feat. Player choice; add <abbr>_score with cap 30."
+  },
+  {
+   "id": "ability score improvement|paladin|xphb||4",
+   "name": "Ability Score Improvement / 属性值提升",
+   "level": 4,
+   "subclass": null,
+   "effects": [],
+   "newTargets": [],
+   "notes": "Choice: +2 to one ability or +1 to two (cap 20), or take another feat. Encode as player choice on ability scores (add <abbr>_score); no fixed effect."
+  },
+  {
+   "id": "ability score improvement|paladin|xphb||8",
+   "name": "Ability Score Improvement / 属性值提升",
+   "level": 8,
+   "subclass": null,
+   "effects": [],
+   "newTargets": [],
+   "notes": "Choice: +2 to one ability or +1 to two (cap 20), or take another feat. Encode as player choice on ability scores (add <abbr>_score); no fixed effect."
+  },
+  {
+   "id": "ability score improvement|paladin|xphb||12",
+   "name": "Ability Score Improvement / 属性值提升",
+   "level": 12,
+   "subclass": null,
+   "effects": [],
+   "newTargets": [],
+   "notes": "Choice: +2 to one ability or +1 to two (cap 20), or take another feat. Encode as player choice on ability scores (add <abbr>_score); no fixed effect."
+  },
+  {
+   "id": "ability score improvement|paladin|xphb||16",
+   "name": "Ability Score Improvement / 属性值提升",
+   "level": 16,
+   "subclass": null,
+   "effects": [],
+   "newTargets": [],
+   "notes": "Choice: +2 to one ability or +1 to two (cap 20), or take another feat. Encode as player choice on ability scores (add <abbr>_score); no fixed effect."
+  },
+  {
+   "id": "epic boon|paladin|xphb||19",
+   "name": "Epic Boon / 传奇恩惠",
+   "level": 19,
+   "subclass": null,
+   "effects": [],
+   "newTargets": [],
+   "notes": "Choice: Epic Boon feat (typically +1 to one ability score, cap 30) or other feat. Player choice; add <abbr>_score with cap 30."
+  },
+  {
+   "id": "ability score improvement|ranger|xphb||4",
+   "name": "Ability Score Improvement / 属性值提升",
+   "level": 4,
+   "subclass": null,
+   "effects": [],
+   "newTargets": [],
+   "notes": "Choice: +2 to one ability or +1 to two (cap 20), or take another feat. Encode as player choice on ability scores (add <abbr>_score); no fixed effect."
+  },
+  {
+   "id": "ability score improvement|ranger|xphb||8",
+   "name": "Ability Score Improvement / 属性值提升",
+   "level": 8,
+   "subclass": null,
+   "effects": [],
+   "newTargets": [],
+   "notes": "Choice: +2 to one ability or +1 to two (cap 20), or take another feat. Encode as player choice on ability scores (add <abbr>_score); no fixed effect."
+  },
+  {
+   "id": "ability score improvement|ranger|xphb||12",
+   "name": "Ability Score Improvement / 属性值提升",
+   "level": 12,
+   "subclass": null,
+   "effects": [],
+   "newTargets": [],
+   "notes": "Choice: +2 to one ability or +1 to two (cap 20), or take another feat. Encode as player choice on ability scores (add <abbr>_score); no fixed effect."
+  },
+  {
+   "id": "ability score improvement|ranger|xphb||16",
+   "name": "Ability Score Improvement / 属性值提升",
+   "level": 16,
+   "subclass": null,
+   "effects": [],
+   "newTargets": [],
+   "notes": "Choice: +2 to one ability or +1 to two (cap 20), or take another feat. Encode as player choice on ability scores (add <abbr>_score); no fixed effect."
+  },
+  {
+   "id": "epic boon|ranger|xphb||19",
+   "name": "Epic Boon / 传奇恩惠",
+   "level": 19,
+   "subclass": null,
+   "effects": [],
+   "newTargets": [],
+   "notes": "Choice: Epic Boon feat (typically +1 to one ability score, cap 30) or other feat. Player choice; add <abbr>_score with cap 30."
+  },
+  {
+   "id": "ability score improvement|rogue|xphb||4",
+   "name": "Ability Score Improvement / 属性值提升",
+   "level": 4,
+   "subclass": null,
+   "effects": [],
+   "newTargets": [],
+   "notes": "Choice: +2 to one ability or +1 to two (cap 20), or take another feat. Encode as player choice on ability scores (add <abbr>_score); no fixed effect."
+  },
+  {
+   "id": "ability score improvement|rogue|xphb||8",
+   "name": "Ability Score Improvement / 属性值提升",
+   "level": 8,
+   "subclass": null,
+   "effects": [],
+   "newTargets": [],
+   "notes": "Choice: +2 to one ability or +1 to two (cap 20), or take another feat. Encode as player choice on ability scores (add <abbr>_score); no fixed effect."
+  },
+  {
+   "id": "ability score improvement|rogue|xphb||10",
+   "name": "Ability Score Improvement / 属性值提升",
+   "level": 10,
+   "subclass": null,
+   "effects": [],
+   "newTargets": [],
+   "notes": "Choice: +2 to one ability or +1 to two (cap 20), or take another feat. Encode as player choice on ability scores (add <abbr>_score); no fixed effect."
+  },
+  {
+   "id": "ability score improvement|rogue|xphb||12",
+   "name": "Ability Score Improvement / 属性值提升",
+   "level": 12,
+   "subclass": null,
+   "effects": [],
+   "newTargets": [],
+   "notes": "Choice: +2 to one ability or +1 to two (cap 20), or take another feat. Encode as player choice on ability scores (add <abbr>_score); no fixed effect."
+  },
+  {
+   "id": "ability score improvement|rogue|xphb||16",
+   "name": "Ability Score Improvement / 属性值提升",
+   "level": 16,
+   "subclass": null,
+   "effects": [],
+   "newTargets": [],
+   "notes": "Choice: +2 to one ability or +1 to two (cap 20), or take another feat. Encode as player choice on ability scores (add <abbr>_score); no fixed effect."
+  },
+  {
+   "id": "epic boon|rogue|xphb||19",
+   "name": "Epic Boon / 传奇恩惠",
+   "level": 19,
+   "subclass": null,
+   "effects": [],
+   "newTargets": [],
+   "notes": "Choice: Epic Boon feat (typically +1 to one ability score, cap 30) or other feat. Player choice; add <abbr>_score with cap 30."
+  },
+  {
+   "id": "ability score improvement|sorcerer|xphb||4",
+   "name": "Ability Score Improvement / 属性值提升",
+   "level": 4,
+   "subclass": null,
+   "effects": [],
+   "newTargets": [],
+   "notes": "Choice: +2 to one ability or +1 to two (cap 20), or take another feat. Encode as player choice on ability scores (add <abbr>_score); no fixed effect."
+  },
+  {
+   "id": "ability score improvement|sorcerer|xphb||8",
+   "name": "Ability Score Improvement / 属性值提升",
+   "level": 8,
+   "subclass": null,
+   "effects": [],
+   "newTargets": [],
+   "notes": "Choice: +2 to one ability or +1 to two (cap 20), or take another feat. Encode as player choice on ability scores (add <abbr>_score); no fixed effect."
+  },
+  {
+   "id": "ability score improvement|sorcerer|xphb||12",
+   "name": "Ability Score Improvement / 属性值提升",
+   "level": 12,
+   "subclass": null,
+   "effects": [],
+   "newTargets": [],
+   "notes": "Choice: +2 to one ability or +1 to two (cap 20), or take another feat. Encode as player choice on ability scores (add <abbr>_score); no fixed effect."
+  },
+  {
+   "id": "ability score improvement|sorcerer|xphb||16",
+   "name": "Ability Score Improvement / 属性值提升",
+   "level": 16,
+   "subclass": null,
+   "effects": [],
+   "newTargets": [],
+   "notes": "Choice: +2 to one ability or +1 to two (cap 20), or take another feat. Encode as player choice on ability scores (add <abbr>_score); no fixed effect."
+  },
+  {
+   "id": "epic boon|sorcerer|xphb||19",
+   "name": "Epic Boon / 传奇恩惠",
+   "level": 19,
+   "subclass": null,
+   "effects": [],
+   "newTargets": [],
+   "notes": "Choice: Epic Boon feat (typically +1 to one ability score, cap 30) or other feat. Player choice; add <abbr>_score with cap 30."
+  },
+  {
+   "id": "ability score improvement|warlock|xphb||4",
+   "name": "Ability Score Improvement / 属性值提升",
+   "level": 4,
+   "subclass": null,
+   "effects": [],
+   "newTargets": [],
+   "notes": "Choice: +2 to one ability or +1 to two (cap 20), or take another feat. Encode as player choice on ability scores (add <abbr>_score); no fixed effect."
+  },
+  {
+   "id": "ability score improvement|warlock|xphb||8",
+   "name": "Ability Score Improvement / 属性值提升",
+   "level": 8,
+   "subclass": null,
+   "effects": [],
+   "newTargets": [],
+   "notes": "Choice: +2 to one ability or +1 to two (cap 20), or take another feat. Encode as player choice on ability scores (add <abbr>_score); no fixed effect."
+  },
+  {
+   "id": "ability score improvement|warlock|xphb||12",
+   "name": "Ability Score Improvement / 属性值提升",
+   "level": 12,
+   "subclass": null,
+   "effects": [],
+   "newTargets": [],
+   "notes": "Choice: +2 to one ability or +1 to two (cap 20), or take another feat. Encode as player choice on ability scores (add <abbr>_score); no fixed effect."
+  },
+  {
+   "id": "ability score improvement|warlock|xphb||16",
+   "name": "Ability Score Improvement / 属性值提升",
+   "level": 16,
+   "subclass": null,
+   "effects": [],
+   "newTargets": [],
+   "notes": "Choice: +2 to one ability or +1 to two (cap 20), or take another feat. Encode as player choice on ability scores (add <abbr>_score); no fixed effect."
+  },
+  {
+   "id": "epic boon|warlock|xphb||19",
+   "name": "Epic Boon / 传奇恩惠",
+   "level": 19,
+   "subclass": null,
+   "effects": [],
+   "newTargets": [],
+   "notes": "Choice: Epic Boon feat (typically +1 to one ability score, cap 30) or other feat. Player choice; add <abbr>_score with cap 30."
+  },
+  {
+   "id": "ability score improvement|wizard|xphb||4",
+   "name": "Ability Score Improvement / 属性值提升",
+   "level": 4,
+   "subclass": null,
+   "effects": [],
+   "newTargets": [],
+   "notes": "Choice: +2 to one ability or +1 to two (cap 20), or take another feat. Encode as player choice on ability scores (add <abbr>_score); no fixed effect."
+  },
+  {
+   "id": "ability score improvement|wizard|xphb||8",
+   "name": "Ability Score Improvement / 属性值提升",
+   "level": 8,
+   "subclass": null,
+   "effects": [],
+   "newTargets": [],
+   "notes": "Choice: +2 to one ability or +1 to two (cap 20), or take another feat. Encode as player choice on ability scores (add <abbr>_score); no fixed effect."
+  },
+  {
+   "id": "ability score improvement|wizard|xphb||12",
+   "name": "Ability Score Improvement / 属性值提升",
+   "level": 12,
+   "subclass": null,
+   "effects": [],
+   "newTargets": [],
+   "notes": "Choice: +2 to one ability or +1 to two (cap 20), or take another feat. Encode as player choice on ability scores (add <abbr>_score); no fixed effect."
+  },
+  {
+   "id": "ability score improvement|wizard|xphb||16",
+   "name": "Ability Score Improvement / 属性值提升",
+   "level": 16,
+   "subclass": null,
+   "effects": [],
+   "newTargets": [],
+   "notes": "Choice: +2 to one ability or +1 to two (cap 20), or take another feat. Encode as player choice on ability scores (add <abbr>_score); no fixed effect."
+  },
+  {
+   "id": "epic boon|wizard|xphb||19",
+   "name": "Epic Boon / 传奇恩惠",
+   "level": 19,
+   "subclass": null,
+   "effects": [],
+   "newTargets": [],
+   "notes": "Choice: Epic Boon feat (typically +1 to one ability score, cap 30) or other feat. Player choice; add <abbr>_score with cap 30."
+  },
+  {
+   "id": "unarmored defense|monk|xphb||1",
+   "name": "Unarmored Defense / 无甲防御",
+   "level": 1,
+   "subclass": null,
+   "effects": [
+    {
+     "set": "ac",
+     "value": "10+dex_mod+wis_mod",
+     "if": "no_armor&no_shield"
+    }
+   ],
+   "newTargets": [
+    "ac",
+    "no_armor&no_shield"
+   ],
+   "notes": "Base AC formula; applies only with no armor and no shield. Take best base AC."
+  },
+  {
+   "id": "unarmored movement|monk|xphb||2",
+   "name": "Unarmored Movement / 无甲移动",
+   "level": 2,
+   "subclass": null,
+   "effects": [
+    {
+     "add": "speed",
+     "value": "10+5*floor((level-2)/4)",
+     "if": "no_armor&no_shield"
+    }
+   ],
+   "newTargets": [
+    "speed"
+   ],
+   "notes": "Description gives +10 and says table scales; table (not in text) is +10/+15/+20/+25/+30 at Monk lv 2/6/10/14/18, formula matches. Uses class level; if sheet level is total level, use monk level."
+  },
+  {
+   "id": "disciplined survivor|monk|xphb||14",
+   "name": "Disciplined Survivor / 圆融自在",
+   "level": 14,
+   "subclass": null,
+   "effects": [
+    {
+     "add": "str_save_bonus",
+     "value": "prof_bonus",
+     "if": "not_proficient"
+    },
+    {
+     "add": "dex_save_bonus",
+     "value": "prof_bonus",
+     "if": "not_proficient"
+    },
+    {
+     "add": "con_save_bonus",
+     "value": "prof_bonus",
+     "if": "not_proficient"
+    },
+    {
+     "add": "int_save_bonus",
+     "value": "prof_bonus",
+     "if": "not_proficient"
+    },
+    {
+     "add": "wis_save_bonus",
+     "value": "prof_bonus",
+     "if": "not_proficient"
+    },
+    {
+     "add": "cha_save_bonus",
+     "value": "prof_bonus",
+     "if": "not_proficient"
+    }
+   ],
+   "newTargets": [],
+   "notes": "Proficiency in all saves. Encoded as adding prof_bonus where not already proficient (depends on how not_proficient is implemented; alternative: new target save_proficiency:<abbr>)."
+  },
+  {
+   "id": "body and mind|monk|xphb||20",
+   "name": "Body and Mind / 天人合一",
+   "level": 20,
+   "subclass": null,
+   "effects": [
+    {
+     "add": "dex_score",
+     "value": "min(4,25-dex_score)"
+    },
+    {
+     "add": "wis_score",
+     "value": "min(4,25-wis_score)"
+    }
+   ],
+   "newTargets": [
+    "dex_score",
+    "wis_score"
+   ],
+   "notes": "+4 Dex and Wis, max 25 (formula never lowers a score already above 25 only if >=25: clamp at 0 not handled)."
+  },
+  {
+   "id": "implements of mercy|monk|xphb|mercy|3",
+   "name": "Implements of Mercy / 操命本事",
+   "level": 3,
+   "subclass": "mercy",
+   "effects": [
+    {
+     "set": "proficiency:insight",
+     "value": "1"
+    },
+    {
+     "set": "proficiency:medicine",
+     "value": "1"
+    }
+   ],
+   "newTargets": [
+    "proficiency:<skill>"
+   ],
+   "notes": "Grants Insight and Medicine proficiency (+Herbalism Kit tool)."
+  },
+  {
+   "id": "aura of protection|paladin|xphb||6",
+   "name": "Aura of Protection / 守护灵光",
+   "level": 6,
+   "subclass": null,
+   "effects": [
+    {
+     "add": "all_saves",
+     "value": "max(1,cha_mod)"
+    }
+   ],
+   "newTargets": [
+    "all_saves"
+   ],
+   "notes": "Always-on for self (also applies to allies in 10 ft aura; later 30 ft via Aura Expansion). Inactive while Incapacitated."
+  },
+  {
+   "id": "aura of alacrity|paladin|xphb|glory|7",
+   "name": "Aura of Alacrity / 迅捷灵光",
+   "level": 7,
+   "subclass": "glory",
+   "effects": [
+    {
+     "add": "speed",
+     "value": "10"
+    }
+   ],
+   "newTargets": [],
+   "notes": "Own Speed +10 permanently. Ally bonus ignored."
+  },
+  {
+   "id": "fighting style|paladin|xphb||2",
+   "name": "Fighting Style / 战斗风格",
+   "level": 2,
+   "subclass": null,
+   "effects": [
+    {
+     "add": "ac",
+     "value": "1",
+     "if": "armor_worn"
+    }
+   ],
+   "newTargets": [
+    "ac",
+    "armor_worn"
+   ],
+   "notes": "Choice: Fighting Style feat. Only the option Defense (+1 AC while wearing armor) affects a sheet number; data text just says feat of choice. Others (Archery etc.) affect attacks only."
+  },
+  {
+   "id": "fighting style|ranger|xphb||2",
+   "name": "Fighting Style / 战斗风格",
+   "level": 2,
+   "subclass": null,
+   "effects": [
+    {
+     "add": "ac",
+     "value": "1",
+     "if": "armor_worn"
+    }
+   ],
+   "newTargets": [
+    "ac",
+    "armor_worn"
+   ],
+   "notes": "Choice: Fighting Style feat. Only Defense (+1 AC while wearing armor) affects a sheet number."
+  },
+  {
+   "id": "deft explorer|ranger|xphb||2",
+   "name": "Deft Explorer / 熟练探险家",
+   "level": 2,
+   "subclass": null,
+   "effects": [
+    {
+     "set": "expertise:<skill>",
+     "value": "1"
+    }
+   ],
+   "newTargets": [
+    "expertise:<skill>"
+   ],
+   "notes": "Choice: one skill proficiency gains Expertise. Also two languages (not numeric)."
+  },
+  {
+   "id": "roving|ranger|xphb||6",
+   "name": "Roving / 越野",
+   "level": 6,
+   "subclass": null,
+   "effects": [
+    {
+     "add": "speed",
+     "value": "10",
+     "if": "no_heavy_armor"
+    }
+   ],
+   "newTargets": [
+    "no_heavy_armor"
+   ],
+   "notes": "Also grants Climb and Swim speed equal to Speed (not on sheet)."
+  },
+  {
+   "id": "expertise|ranger|xphb||9",
+   "name": "Expertise / 专精",
+   "level": 9,
+   "subclass": null,
+   "effects": [
+    {
+     "set": "expertise:<skill>",
+     "value": "1"
+    },
+    {
+     "set": "expertise:<skill>",
+     "value": "1"
+    }
+   ],
+   "newTargets": [
+    "expertise:<skill>"
+   ],
+   "notes": "Choice: two skill proficiencies gain Expertise."
+  },
+  {
+   "id": "otherworldly glamour|ranger|xphb|fey wanderer|3",
+   "name": "Otherworldly Glamour / 妖冶娴都",
+   "level": 3,
+   "subclass": "fey wanderer",
+   "effects": [
+    {
+     "add": "deception_bonus",
+     "value": "max(1,wis_mod)"
+    },
+    {
+     "add": "intimidation_bonus",
+     "value": "max(1,wis_mod)"
+    },
+    {
+     "add": "performance_bonus",
+     "value": "max(1,wis_mod)"
+    },
+    {
+     "add": "persuasion_bonus",
+     "value": "max(1,wis_mod)"
+    },
+    {
+     "set": "proficiency:<deception|performance|persuasion>",
+     "value": "1"
+    }
+   ],
+   "newTargets": [
+    "proficiency:<skill>"
+   ],
+   "notes": "Bonus to all Charisma checks = Wis mod (min +1); applied to the 4 Cha skills (plain Cha checks too). Choice: proficiency in Deception, Performance or Persuasion."
+  },
+  {
+   "id": "dread ambusher|ranger|xphb|gloom stalker|3",
+   "name": "Dread Ambusher / 恐惧伏击",
+   "level": 3,
+   "subclass": "gloom stalker",
+   "effects": [
+    {
+     "add": "initiative",
+     "value": "wis_mod"
+    }
+   ],
+   "newTargets": [
+    "initiative"
+   ],
+   "notes": "Initiative adds Wis mod (text: 'you can add'). Also +10 ft speed on first turn (situational, skipped)."
+  },
+  {
+   "id": "iron mind|ranger|xphb|gloom stalker|7",
+   "name": "Iron Mind / 钢铁意志",
+   "level": 7,
+   "subclass": "gloom stalker",
+   "effects": [
+    {
+     "add": "wis_save_bonus",
+     "value": "prof_bonus",
+     "if": "not_proficient"
+    }
+   ],
+   "newTargets": [],
+   "notes": "Wis save proficiency; if already proficient, choice of Int or Cha save instead (then use int_save_bonus or cha_save_bonus with not_proficient)."
+  },
+  {
+   "id": "expertise|rogue|xphb||1",
+   "name": "Expertise / 专精",
+   "level": 1,
+   "subclass": null,
+   "effects": [
+    {
+     "set": "expertise:<skill>",
+     "value": "1"
+    },
+    {
+     "set": "expertise:<skill>",
+     "value": "1"
+    }
+   ],
+   "newTargets": [
+    "expertise:<skill>"
+   ],
+   "notes": "Choice: two skill proficiencies gain Expertise (Sleight of Hand, Stealth recommended)."
+  },
+  {
+   "id": "expertise|rogue|xphb||6",
+   "name": "Expertise / 专精",
+   "level": 6,
+   "subclass": null,
+   "effects": [
+    {
+     "set": "expertise:<skill>",
+     "value": "1"
+    },
+    {
+     "set": "expertise:<skill>",
+     "value": "1"
+    }
+   ],
+   "newTargets": [
+    "expertise:<skill>"
+   ],
+   "notes": "Choice: two more skill proficiencies gain Expertise."
+  },
+  {
+   "id": "reliable talent|rogue|xphb||7",
+   "name": "Reliable Talent / 可靠才能",
+   "level": 7,
+   "subclass": null,
+   "effects": [
+    {
+     "min": "d20:proficient_skill_check",
+     "value": "10"
+    }
+   ],
+   "newTargets": [
+    "d20:proficient_skill_check"
+   ],
+   "notes": "d20 of 9 or lower counts as 10 on ability checks with proficient skill/tool. Display-only note; not a modifier. Encode as flag."
+  },
+  {
+   "id": "slippery mind|rogue|xphb||15",
+   "name": "Slippery Mind / 圆滑心智",
+   "level": 15,
+   "subclass": null,
+   "effects": [
+    {
+     "add": "wis_save_bonus",
+     "value": "prof_bonus",
+     "if": "not_proficient"
+    },
+    {
+     "add": "cha_save_bonus",
+     "value": "prof_bonus",
+     "if": "not_proficient"
+    }
+   ],
+   "newTargets": [],
+   "notes": "Wis and Cha save proficiency."
+  },
+  {
+   "id": "draconic resilience|sorcerer|xphb|draconic|3",
+   "name": "Draconic Resilience / 龙族体魄",
+   "level": 3,
+   "subclass": "draconic",
+   "effects": [
+    {
+     "add": "max_hp",
+     "value": "level"
+    },
+    {
+     "set": "ac",
+     "value": "10+dex_mod+cha_mod",
+     "if": "no_armor"
+    }
+   ],
+   "newTargets": [
+    "max_hp",
+    "ac",
+    "no_armor"
+   ],
+   "notes": "HP max +3 at Sorcerer lv3 then +1 per Sorcerer level = Sorcerer level total; use Sorcerer class level if multiclass. AC applies with no armor (shield allowed)."
+  },
+  {
+   "id": "spellcasting|paladin|xphb||1",
+   "name": "Spellcasting / 施法",
+   "level": 1,
+   "subclass": null,
+   "effects": [
+    {
+     "set": "spell_ability",
+     "value": "cha"
+    },
+    {
+     "set": "caster_progression",
+     "value": "half"
+    }
+   ],
+   "newTargets": [
+    "spell_ability",
+    "caster_progression"
+   ],
+   "notes": "Defines spell_mod = Cha and slot table (half caster). Slots/DC come from class tables, not text."
+  },
+  {
+   "id": "spellcasting|ranger|xphb||1",
+   "name": "Spellcasting / 施法",
+   "level": 1,
+   "subclass": null,
+   "effects": [
+    {
+     "set": "spell_ability",
+     "value": "wis"
+    },
+    {
+     "set": "caster_progression",
+     "value": "half"
+    }
+   ],
+   "newTargets": [
+    "spell_ability",
+    "caster_progression"
+   ],
+   "notes": "spell_mod = Wis; half caster."
+  },
+  {
+   "id": "spellcasting|rogue|xphb|arcane trickster|3",
+   "name": "Spellcasting / 施法",
+   "level": 3,
+   "subclass": "arcane trickster",
+   "effects": [
+    {
+     "set": "spell_ability",
+     "value": "int"
+    },
+    {
+     "set": "caster_progression",
+     "value": "third"
+    }
+   ],
+   "newTargets": [
+    "spell_ability",
+    "caster_progression"
+   ],
+   "notes": "spell_mod = Int; third caster (own Arcane Trickster table)."
+  },
+  {
+   "id": "spellcasting|sorcerer|xphb||1",
+   "name": "Spellcasting / 施法",
+   "level": 1,
+   "subclass": null,
+   "effects": [
+    {
+     "set": "spell_ability",
+     "value": "cha"
+    },
+    {
+     "set": "caster_progression",
+     "value": "full"
+    }
+   ],
+   "newTargets": [
+    "spell_ability",
+    "caster_progression"
+   ],
+   "notes": "spell_mod = Cha; full caster."
+  },
+  {
+   "id": "pact magic|warlock|xphb||1",
+   "name": "Pact Magic / 契约魔法",
+   "level": 1,
+   "subclass": null,
+   "effects": [
+    {
+     "set": "spell_ability",
+     "value": "cha"
+    },
+    {
+     "set": "caster_progression",
+     "value": "pact"
+    }
+   ],
+   "newTargets": [
+    "spell_ability",
+    "caster_progression"
+   ],
+   "notes": "spell_mod = Cha; Pact Magic slots (separate pool, all same level, short rest)."
+  },
+  {
+   "id": "spellcasting|wizard|xphb||1",
+   "name": "Spellcasting / 施法",
+   "level": 1,
+   "subclass": null,
+   "effects": [
+    {
+     "set": "spell_ability",
+     "value": "int"
+    },
+    {
+     "set": "caster_progression",
+     "value": "full"
+    }
+   ],
+   "newTargets": [
+    "spell_ability",
+    "caster_progression"
+   ],
+   "notes": "spell_mod = Int; full caster."
+  },
+  {
+   "id": "scholar|wizard|xphb||2",
+   "name": "Scholar / 学者",
+   "level": 2,
+   "subclass": null,
+   "effects": [
+    {
+     "set": "expertise:<arcana|history|investigation|medicine|nature|religion>",
+     "value": "1"
+    }
+   ],
+   "newTargets": [
+    "expertise:<skill>"
+   ],
+   "notes": "Choice: one proficient skill among Arcana, History, Investigation, Medicine, Nature, Religion gains Expertise."
+  },
+  {
+   "id": "eldritch invocations|warlock|xphb||1",
+   "name": "Eldritch Invocations / 魔能祈唤",
+   "level": 1,
+   "subclass": null,
+   "effects": [],
+   "newTargets": [],
+   "notes": "Choice feature, but individual invocations (Armor of Shadows, Fiendish Vigor, Eldritch Mind, etc.) are NOT entries in class-features.json (only a name list in 'eldritch invocation options'), so no effects can be derived from data text."
+  }
+ ],
+ "skippedNumericButSituational": [
+  "monk: stunning strike/etc.: DC uses Focus DC (8+prof+wis) not a sheet number except possible 'focus_dc' extra",
+  "monk|monk's focus|2: Focus Points and save DC (8+prof+wis_mod) - resource/ability DC, not on sheet list",
+  "monk|deflect attacks|3: damage reduction 1d10+dex+level, combat only",
+  "monk|slow fall|4: fall damage reduction 5*level, situational",
+  "monk|shadow darkvision|3: darkvision range (not a sheet number in list)",
+  "monk|self-restoration|10, evasion: no numbers",
+  "monk|superior defense|18: active resistance, costs Focus",
+  "monk|stride of the elements|11: fly/swim speed = Speed, active only with Elemental Attunement",
+  "monk|elemental epitome|17: speed +20 only during Step of the Wind, situational",
+  "monk|uncanny metabolism|2, wholeness of body|6, hand of healing|3: healing rolls, resource",
+  "paladin|lay on hands|1: pool 5*level is a resource, not sheet number",
+  "paladin|glorious defense|15: AC bonus to attacks only as reaction, situational",
+  "paladin|aura of courage/devotion/warding: immunities/resistances, no numbers",
+  "paladin|sacred weapon|3: attack bonus while active",
+  "paladin|elder champion/holy nimbus/avenging angel|20: active-only (fly 60 etc.)",
+  "paladin|channel divinity|3: uses count resource",
+  "ranger|feral senses|18: blindsight {blindsight} ft placeholder, not a sheet number in list",
+  "ranger|umbral sight|3: darkvision, not in sheet list",
+  "ranger|tireless|10: temp HP rolls and uses, resource",
+  "ranger|nature's veil|14, precise hunter|17: situational",
+  "rogue|cunning strike/death strike/rend mind: DC 8+dex_mod+prof_bonus (class ability DC, not sheet spell DC)",
+  "rogue|assassinate|3: advantage on Initiative only, no number",
+  "rogue|thief's reflexes|17: extra turn at initiative-10, situational",
+  "rogue|second-story work|3: climb speed equals Speed; jump uses Dex",
+  "rogue|use magic device|13: attunement slots 4 (not on sheet list)",
+  "rogue|elusive|18, stroke of luck|20: advantage/d20 rule, no number",
+  "rogue|psi-bolstered knack/psionic power: die resources",
+  "sorcerer|innate sorcery|1: spell DC +1 only while active (situational)",
+  "sorcerer|font of magic|2: Sorcery Points resource and slot conversion",
+  "sorcerer|elemental affinity|6: resistance and damage only",
+  "sorcerer|trance of order|14: d20 floor 10 only while active",
+  "sorcerer|dragon wings|14, revelation in flesh|14: fly/swim only while active",
+  "sorcerer|psychic defenses|6: resistance, no number",
+  "warlock|celestial resilience|10, dark one's blessing|3: temp HP, situational",
+  "warlock|dark one's own luck|6: +1d10 resource",
+  "warlock|fiendish resilience|10, radiant soul|6, thought shield|10: resistance only",
+  "warlock|mystic arcanum, magical cunning, eldritch master: slot recovery, no sheet number",
+  "wizard|arcane ward|3: ward HP = 2*level+int_mod, separate pool not max HP",
+  "wizard|arcane recovery|1: slots recovered, rest mechanic",
+  "wizard|empowered evocation|10: spell damage only",
+  "wizard|spell resistance|14: advantage/resistance only",
+  "wizard|portent|3, greater portent: foretelling rolls resource",
+  "wizard|the third eye|10: darkvision when activated",
+  "wizard|spell mastery|18, signature spells|20: casting without slots, no sheet number",
+  "all classes|subclass choice, spells lists, weapon mastery, extra attack: no sheet number"
+ ]
+}
