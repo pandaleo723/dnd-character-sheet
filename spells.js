@@ -3,6 +3,8 @@
 // - id: spell data id when linked; linked fields follow the data in the current language.
 // - f: typed text per field (level, name, time, range, comp, remark, details); for a linked spell only the
 //   fields that differ from the data. Emptying a linked field brings the data text back (type a space to blank it).
+// - src: where the spell comes from ("种族特性", "起源特性", an item...), shown before the remark as "src || remark"
+//   like the Chinese template; typing "x || ..." in the remark sets it.
 // - m: marker ticked. snap: the data text, kept for spells outside SRD 5.2 so other devices without data.js can show them.
 // null = a blank row. "Unlink" keeps the text and stops following the data.
 // Rows flow page to page like text: a row that no longer fits moves to the next page, pages are added as needed.
@@ -64,8 +66,11 @@ function spellDefaults(sp, kind) {
 }
 const spellValues = (sp, kind) => {
   const d = sp?.id ? spellDefaults(sp, kind) : {};
-  return Object.fromEntries(SPELL_KEYS.map(k => [k, sp?.f[k] ?? d[k] ?? '']));
+  return { ...Object.fromEntries(SPELL_KEYS.map(k => [k, sp?.f[k] ?? d[k] ?? ''])), src: sp?.src ?? '' };
 };
+// Remark as shown: "种族特性 || 仪式 · 10分钟"; reading it back splits at the first "||".
+const withSrc = (src, remark) => (src ? `${src} || ${remark}`.trim() : remark);
+const splitSrc = text => { const j = text.indexOf('||'); return j < 0 ? ['', text] : [text.slice(0, j).trim(), text.slice(j + 2).trim()]; };
 
 // ---------- drawing ----------
 const MIN_PX = 8 * 96 / 72; // list cells shrink to 8pt, then wrap
@@ -95,7 +100,7 @@ function spellCell(tag, cls, k, raw, i) {
   return c;
 }
 const spellMenuBtn = i => {
-  const b = mk('button', { type: 'button', className: 'sp-menu', textContent: '⋮', title: tx('法术操作', 'Spell actions') });
+  const b = mk('button', { type: 'button', className: 'sp-menu', textContent: '⋮', draggable: true, title: tx('法术操作（拖动可移动）', 'Spell actions (drag to move)') });
   b.setAttribute('aria-label', `Spell ${i + 1} actions`);
   return b;
 };
@@ -109,7 +114,8 @@ const listHead = () => mk('div', { className: 'sp head' }, mk('span'), ...['LV',
 function listRow(sp, i) {
   const v = spellValues(sp, 'list');
   const row = mk('div', { className: `sp${sp?.id ? ' linked' : ''}` }, spellMenuBtn(i), spellDot(sp, i),
-    ...['level', 'name', 'time', 'range', 'comp', 'remark'].map(k => spellCell('textarea', 'c fw', k, v[k], i)),
+    ...['level', 'name', 'time', 'range', 'comp'].map(k => spellCell('textarea', 'c fw', k, v[k], i)),
+    spellCell('textarea', 'c fw', 'remark', withSrc(v.src, v.remark), i),
     spellCell('textarea', 'note', 'details', v.details, i));
   row.dataset.i = i;
   return row;
@@ -122,7 +128,7 @@ function spellCard(sp, i) {
       spellCell('input', 'nm', 'name', v.name, i), spellMenuBtn(i), spellDot(sp, i)),
     pr('time', 'Casting time'), pr('range', 'Range'), pr('comp', 'Components'),
     // remark and details share the card's text area: first line = remark
-    spellCell('textarea', '', 'desc', v.remark ? `${v.remark}\n${v.details}` : v.details, i));
+    spellCell('textarea', '', 'desc', v.remark || v.src ? `${withSrc(v.src, v.remark)}\n${v.details}` : v.details, i));
   card.dataset.i = i;
   return card;
 }
@@ -195,6 +201,12 @@ function setSpellKey(sp, k, v, kind) {
   else sp.f[k] = v;
 }
 
+function setRemark(sp, text, kind) {
+  const [src, remark] = splitSrc(text);
+  if (src) sp.src = src; else delete sp.src;
+  setSpellKey(sp, 'remark', remark, kind);
+}
+
 document.addEventListener('change', e => {
   const tgt = e.target, row = tgt.closest?.('.spells [data-i]');
   if (!row) return;
@@ -204,10 +216,11 @@ document.addEventListener('change', e => {
   if (tgt.type === 'checkbox') { if (tgt.checked) sp.m = true; else delete sp.m; }
   else if (tgt.dataset.k === 'desc') {
     const v = tgt.value, nl = v.indexOf('\n');
-    setSpellKey(sp, 'remark', nl < 0 ? '' : v.slice(0, nl), kind);
+    setRemark(sp, nl < 0 ? '' : v.slice(0, nl), kind);
     setSpellKey(sp, 'details', nl < 0 ? v : v.slice(nl + 1), kind);
-  } else setSpellKey(sp, tgt.dataset.k, tgt.matches('.fw') ? tgt.value.replace(/\n/g, ' ') : tgt.value, kind);
-  if (!sp.id && !sp.m && !Object.keys(sp.f).length) arr[i] = null;
+  } else if (tgt.dataset.k === 'remark') setRemark(sp, tgt.value.replace(/\n/g, ' '), kind);
+  else setSpellKey(sp, tgt.dataset.k, tgt.matches('.fw') ? tgt.value.replace(/\n/g, ' ') : tgt.value, kind);
+  if (!sp.id && !sp.m && !sp.src && !Object.keys(sp.f).length) arr[i] = null;
   trimArr(arr);
   setTimeout(renderSpells); // after focus has moved, so it can be put back
 });
@@ -217,25 +230,81 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches?.('.spells .fw')) e.preventDefault(); });
 
-// ---------- ⋮ menu: pick / unlink / discard ----------
+// ---------- ⋮ menu: pick / source / move / sort / unlink / discard; drag ⋮ to move ----------
+const SOURCES = [['种族特性', 'Species'], ['起源特性', 'Origin feat'], ['专长', 'Feat'], ['物品', 'Item']];
+// Moves spell i so it lands at position to (an index in the list before the move).
+function moveSpell(from, to) {
+  const arr = spellArr();
+  while (arr.length <= Math.max(from, to)) arr.push(null);
+  const [sp] = arr.splice(from, 1);
+  arr.splice(to > from ? to - 1 : to, 0, sp);
+  trimArr(arr);
+  renderSpells();
+}
+// Sorted by level (stable; spells without a level go last), blank rows removed.
+function sortSpells() {
+  const kind = spellKind(), lvOf = sp => toNum(spellValues(sp, kind).level) ?? 99;
+  spellState[kind] = spellArr().filter(Boolean).sort((x, y) => lvOf(x) - lvOf(y));
+  renderSpells();
+}
+
 document.addEventListener('click', e => {
   const btn = e.target.closest?.('.sp-menu');
   if (!btn) return;
-  const row = btn.closest('[data-i]'), i = +row.dataset.i, arr = spellArr(), sp = arr[i];
+  const row = btn.closest('[data-i]'), i = +row.dataset.i, arr = spellArr(), sp = arr[i], last = arr.length - 1;
   menuPop(btn, [
     [tx('📖 选择法术…', '📖 Pick spell…'), () => openSpellPicker(i)],
+    // anchored to the row: the ⋮ button hides once the menu closes
+    [tx('🏷 来源…', '🏷 Source…'), () => menuPop(row, [
+      ...SOURCES.map(([zh, en]) => [tx(zh, en), () => { arr[i].src = tx(zh, en); renderSpells(); }]),
+      [tx('✕ 清除来源', '✕ No source'), () => { delete arr[i].src; renderSpells(); }, { disabled: !sp?.src }],
+    ]), { disabled: !sp }],
+    [tx('⬆ 上移', '⬆ Move up'), () => moveSpell(i, i - 1), { disabled: i === 0 }],
+    [tx('⬇ 下移', '⬇ Move down'), () => moveSpell(i, i + 2), { disabled: i >= last }],
+    [tx('➕ 在上方插入空行', '➕ Insert blank row above'), () => { if (i <= last) { arr.splice(i, 0, null); renderSpells(); } }, { disabled: i > last }],
+    [tx('↕ 全部按环阶排序…', '↕ Sort all by level…'), () => confirmPop(row,
+      [tx('按环阶排序全部法术？空行会被移除。', 'Sort all spells by level? Blank rows are removed.')], sortSpells), { disabled: !arr.some(Boolean) }],
     [tx('🔗 取消关联（保留文字）', '🔗 Unlink from data (keep text)'), () => unlinkSpell(i), { disabled: !sp?.id }],
     [tx('🗑 丢弃法术', '🗑 Discard spell'), () => {
       const name = spellValues(sp, spellKind()).name.trim() || tx('此法术', 'this spell');
-      // anchored to the row: the ⋮ button hides once the menu closes
       confirmPop(row, [tx('丢弃 ', 'Discard '), mk('b', { textContent: name }), tx('？', '?')], () => { arr[i] = null; trimArr(arr); renderSpells(); });
     }, { danger: true, disabled: !sp }],
   ]);
 });
 
+// Drag the ⋮ handle onto another row/card: drops before it (upper half) or after it (lower half).
+let dragFrom = null;
+const dropSpot = (e, node) => { const r = node.getBoundingClientRect(); return node.classList.contains('card') ? e.clientX > r.left + r.width / 2 : e.clientY > r.top + r.height / 2; };
+const clearDrop = () => document.querySelectorAll('.drop-before, .drop-after').forEach(n => n.classList.remove('drop-before', 'drop-after'));
+document.addEventListener('dragstart', e => {
+  const btn = e.target.closest?.('.sp-menu');
+  if (!btn) return;
+  dragFrom = +btn.closest('[data-i]').dataset.i;
+  e.dataTransfer.effectAllowed = 'move';
+  e.dataTransfer.setData('text/plain', '');
+  closePop();
+});
+document.addEventListener('dragover', e => {
+  const node = dragFrom !== null && e.target.closest?.('.spells [data-i]');
+  if (!node) return;
+  e.preventDefault();
+  clearDrop();
+  node.classList.add(dropSpot(e, node) ? 'drop-after' : 'drop-before');
+});
+document.addEventListener('drop', e => {
+  const node = dragFrom !== null && e.target.closest?.('.spells [data-i]');
+  if (!node) return;
+  e.preventDefault();
+  const to = +node.dataset.i + (dropSpot(e, node) ? 1 : 0), from = dragFrom;
+  dragFrom = null;
+  clearDrop();
+  if (to !== from && to !== from + 1) moveSpell(from, to);
+});
+document.addEventListener('dragend', () => { dragFrom = null; clearDrop(); });
+
 function unlinkSpell(i) {
   const arr = spellArr(), sp = arr[i], v = spellValues(sp, spellKind());
-  sp.f = Object.fromEntries(Object.entries(v).filter(([, x]) => x));
+  sp.f = Object.fromEntries(SPELL_KEYS.filter(k => v[k]).map(k => [k, v[k]]));
   delete sp.id;
   delete sp.snap;
   renderSpells();
@@ -243,9 +312,9 @@ function unlinkSpell(i) {
 
 function openSpellPicker(i) {
   const kind = spellKind(), arr = spellArr(), cur = arr[i];
-  // A level already on the row/card narrows the list, like the extension's per-level sections.
+  // A level already on the row/card preselects that level chip (戏法 / 1环 ... 9环).
   const lv = cur ? toNum(spellValues(cur, kind).level) : null;
-  const items = DATA.spells.filter(s => lv === null || s.level === lv).sort((a, b) => a.level - b.level || byName(a, b));
+  const items = [...DATA.spells].sort((a, b) => a.level - b.level || byName(a, b));
   if (!items.length) return noData();
   const nameOf = sp => SPELL_BY_ID.get(sp?.id)?.name.zh;
   const detected = currentClass && R20U.SPELL_CLASSES.includes(currentClass.en) ? [currentClass.en] : [];
@@ -253,8 +322,9 @@ function openSpellPicker(i) {
   R20U.openPicker({
     ...pickerBase(),
     module: 'spells',
-    css: view.CSS + '.lvl { margin-left: 8px; font-size: 11px; color: #fff; background: #555; border-radius: 8px; padding: 0 6px; }',
-    title: lv === null ? { zh: '选择法术', en: 'Pick a spell' } : lv === 0 ? { zh: '选择戏法', en: 'Pick a cantrip' } : { zh: `选择 ${lv} 环法术`, en: `Pick a level ${lv} spell` },
+    css: view.CSS + '.lvl { margin-left: 8px; font-size: 11px; color: #fff; background: #555; border-radius: 8px; padding: 0 6px; }'
+      + '.chips .chiprow:first-child { padding-bottom: 5px; margin-bottom: 5px; border-bottom: 1px dashed #ddd; }',
+    title: { zh: '选择法术', en: 'Pick a spell' },
     items,
     text: view.TEXT,
     renderRow: (s, ctx) => {
@@ -263,6 +333,11 @@ function openSpellPicker(i) {
       return r;
     },
     renderDetails: view.renderDetails,
+    filters: [{
+      options: Array.from({ length: 10 }, (_, n) => ({ key: String(n), label: n ? { zh: `${n}环`, en: `Lv${n}` } : { zh: '戏法', en: 'Cantrip' } })),
+      selected: lv !== null && lv >= 0 && lv <= 9 ? [String(lv)] : [],
+      test: (s, sel) => sel.has(String(s.level)),
+    }],
     chips: {
       options: R20U.SPELL_CLASSES.map(c => ({ key: c, label: R20U.CLASS_NAMES[c] })),
       selected: detected,
@@ -328,6 +403,7 @@ function getSpellState() {
     if (sp.id) o.id = sp.id;
     if (Object.keys(sp.f).length) o.f = { ...sp.f };
     if (sp.m) o.m = true;
+    if (sp.src) o.src = sp.src;
     const s = SPELL_BY_ID.get(sp.id);
     if (s && !s.srd52) o.snap = { ...spellDefaults(sp, 'list'), desc: spellDefaults(sp, 'cards').details };
     else if (!s && sp.snap) o.snap = sp.snap;
@@ -346,10 +422,11 @@ function setSpellState(d = {}) {
     for (const k of SPELL_KEYS) if (str(sp.f?.[k]) && sp.f[k] !== '') o.f[k] = sp.f[k];
     if (str(sp.id)) o.id = sp.id;
     if (sp.m === true) o.m = true;
+    if (str(sp.src) && sp.src.trim()) o.src = sp.src.trim();
     if (o.id && sp.snap && typeof sp.snap === 'object') {
       o.snap = Object.fromEntries([...SPELL_KEYS, 'desc'].filter(k => str(sp.snap[k])).map(k => [k, sp.snap[k]]));
     }
-    return o.id || o.m || Object.keys(o.f).length ? o : null;
+    return o.id || o.m || o.src || Object.keys(o.f).length ? o : null;
   };
   const arr = a => trimArr((Array.isArray(a) ? a : []).slice(0, 500).map(clean));
   spellState.layout = d.layout === 'alt' ? 'alt' : 'classic';

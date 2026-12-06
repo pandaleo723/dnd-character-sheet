@@ -1,4 +1,5 @@
 // Copied from the Roll20 Utils extension (ChormeExtension/src/content/picker.js @ 1cf3284). Keep in sync by hand.
+// Sheet addition (not in the extension): o.filters, extra chip rows that filter on their own (spell level).
 // Generic in-sheet picker overlay: a searchable list shown inside the sheet iframe, used by every
 // module (spells, items, features, ...). Rendered in a shadow root so the sheet's CSS doesn't
 // leak in (or ours out). Modules supply how a row and its details look; the picker handles
@@ -170,6 +171,8 @@ R20U.toast = function (text, ms = 2500) {
  * @param {(key: string) => object[]} [o.chips.sub]  with `single`: sub-filter rows for the selected
  *        chip, each { options: [{key, label}], multi?: boolean, test(item, selected: Set) }; a row
  *        filters only while something in it is selected; `multi` rows match any selected key (OR)
+ * @param {{options: {key, label}[], selected?: string[], test(item, selected: Set): boolean}[]} [o.filters]
+ *        extra chip rows above the main chips, each filtering on its own (OR within a row); none selected = all
  * @param {boolean} [o.expandCurrent]             open the [Current] entry's ⓘ details at once
  * @param {boolean} [o.showAltName]               also show the name in the other language
  * @param {(show: boolean) => void} [o.onAltToggle]
@@ -243,10 +246,14 @@ R20U.openPicker = function (o) {
     subSel = subRows.map(() => new Set());
   }
   const subPass = (it) => subRows.every((row, i) => subSel[i].size === 0 || row.test(it, subSel[i]));
+  const extraRows = (o.filters || [])
+    .map((row) => ({ ...row, options: row.options.filter((c) => items.some((it) => row.test(it, new Set([c.key])))) }))
+    .filter((row) => row.options.length > 1);
+  const extraSel = extraRows.map((row) => new Set((row.selected || []).filter((k) => row.options.some((c) => c.key === k))));
+  const extraPass = (it) => extraRows.every((row, i) => extraSel[i].size === 0 || row.test(it, extraSel[i]));
 
   function renderChips() {
     chipsEl.replaceChildren();
-    if (!chipOptions.length) return;
     const t = PICKER_TEXT[lang];
     const chip = (label, active, onClick) => {
       const b = Object.assign(document.createElement("button"), { textContent: label });
@@ -259,6 +266,17 @@ R20U.openPicker = function (o) {
       return b;
     };
     const row = (cls) => Object.assign(document.createElement("div"), { className: cls });
+
+    extraRows.forEach((def, i) => {
+      const sel = extraSel[i];
+      const r = row("chiprow multi");
+      r.append(
+        Object.assign(chip(t.all, sel.size === 0, () => sel.clear()), { className: sel.size === 0 ? "all active" : "all" }),
+        ...def.options.map((c) => chip(c.label[lang], sel.has(c.key), () => (sel.has(c.key) ? sel.delete(c.key) : sel.add(c.key))))
+      );
+      chipsEl.append(r);
+    });
+    if (!chipOptions.length) return;
 
     const main = row(chipCfg.single ? "chiprow single" : "chiprow multi");
     main.append(
@@ -375,7 +393,7 @@ R20U.openPicker = function (o) {
     const q = input.value.trim().toLowerCase();
     shown = items.filter(
       (it) =>
-        (!q || namesOf(it).some((n) => n.toLowerCase().includes(q))) && mainPass(it) && subPass(it)
+        (!q || namesOf(it).some((n) => n.toLowerCase().includes(q))) && mainPass(it) && subPass(it) && extraPass(it)
     );
     // The row's current entry is pinned to the top.
     shown.sort((a, b) => (stateOf(b) === "current") - (stateOf(a) === "current"));

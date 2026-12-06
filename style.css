@@ -370,3 +370,10 @@ table { border-collapse: collapse; width: 100%; }
   width: 52mm; max-width: 52mm; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left;
   font: 8.5pt monospace; border: 1px dashed #bbb; border-radius: .8mm; padding: .5mm 1mm; background: #fafafa; color: #1a5fb4;
 }
+
+/* spell drag (⋮ handle): where the spell will land (screen only) */
+.sp-menu[draggable="true"] { cursor: grab; }
+.sp.drop-before { box-shadow: 0 -2px 0 #1a5fb4; }
+.sp.drop-after { box-shadow: 0 2px 0 #1a5fb4; }
+.card.drop-before { box-shadow: -3px 0 0 #1a5fb4; }
+.card.drop-after { box-shadow: 3px 0 0 #1a5fb4; }
