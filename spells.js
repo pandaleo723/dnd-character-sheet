@@ -152,6 +152,10 @@ function renderSpells() {
   const prep = (b, first) => {
     b.className = `spells ${kind}`;
     b.replaceChildren();
+    // "↕ Sort" beside the box title (screen only), redrawn so it follows the language
+    const h = b.parentElement.querySelector('h3');
+    h.querySelector('.sp-sort')?.remove();
+    h.append(mk('button', { type: 'button', className: 'sp-sort', textContent: tx('↕ 排序', '↕ Sort'), title: tx('全部按环阶排序', 'Sort all by level') }));
     if (kind === 'cards') { b.style.setProperty('--cols', first ? 3 : 4); b.style.setProperty('--rows', first ? 2 : 5); }
     else b.append(listHead());
   };
@@ -236,7 +240,7 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches?.('.spells .fw')) e.preventDefault(); });
 
-// ---------- ⋮ menu (left): pick / source / unlink / discard. ⠿ handle (right): move / insert / sort, drag to move ----------
+// ---------- ⋮ menu (left): pick / source / unlink / discard. ⠿ handle (right): move / insert, drag to move; ↕ by the title sorts all ----------
 const SOURCES = [['种族特性', 'Species'], ['起源特性', 'Origin feat'], ['专长', 'Feat'], ['物品', 'Item']];
 // Moves spell i so it lands at position to (an index in the list before the move).
 function moveSpell(from, to) {
@@ -262,9 +266,6 @@ document.addEventListener('click', e => {
     [tx('⬆ 上移', '⬆ Move up'), () => moveSpell(i, i - 1), { disabled: i === 0 }],
     [tx('⬇ 下移', '⬇ Move down'), () => moveSpell(i, i + 2), { disabled: i >= last }],
     [tx('➕ 在上方插入空行', '➕ Insert blank row above'), () => { if (i <= last) { arr.splice(i, 0, null); renderSpells(); } }, { disabled: i > last }],
-    // anchored to the row: the handle hides once the menu closes
-    [tx('↕ 全部按环阶排序…', '↕ Sort all by level…'), () => confirmPop(row,
-      [tx('按环阶排序全部法术？空行会被移除。', 'Sort all spells by level? Blank rows are removed.')], sortSpells), { disabled: !arr.some(Boolean) }],
   ]);
   menuPop(btn, [
     [tx('📖 选择法术…', '📖 Pick spell…'), () => openSpellPicker(i)],
@@ -279,6 +280,13 @@ document.addEventListener('click', e => {
       confirmPop(row, [tx('丢弃 ', 'Discard '), mk('b', { textContent: name }), tx('？', '?')], () => { arr[i] = null; trimArr(arr); renderSpells(); });
     }, { danger: true, disabled: !sp }],
   ]);
+});
+
+document.addEventListener('click', e => {
+  const btn = e.target.closest?.('.sp-sort');
+  if (!btn) return;
+  if (!spellArr().some(Boolean)) return R20U.toast(tx('还没有法术', 'No spells yet'));
+  confirmPop(btn, [tx('按环阶排序全部法术？空行会被移除。', 'Sort all spells by level? Blank rows are removed.')], sortSpells);
 });
 
 // Drag the ⠿ handle onto another row/card: drops before it (upper half) or after it (lower half).

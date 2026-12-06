@@ -381,3 +381,12 @@ table { border-collapse: collapse; width: 100%; }
 .sp.drop-after { box-shadow: 0 2px 0 #1a5fb4; }
 .card.drop-before { box-shadow: -3px 0 0 #1a5fb4; }
 .card.drop-after { box-shadow: 3px 0 0 #1a5fb4; }
+
+/* ↕ sort button beside the spell box title (screen only) */
+.box h3:has(.sp-sort) { position: relative; }
+.sp-sort {
+  position: absolute; left: calc(50% + 7mm); top: 50%; transform: translateY(-50%);
+  font: 7pt sans-serif; padding: 0 1.5mm; border: 1px solid #bbb; border-radius: 1mm; background: #fff; color: #555; cursor: pointer; text-transform: none;
+}
+.sp-sort:hover { background: #333; color: #fff; }
+@media print { .sp-sort { display: none !important; } }
