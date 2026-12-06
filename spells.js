@@ -100,8 +100,14 @@ function spellCell(tag, cls, k, raw, i) {
   return c;
 }
 const spellMenuBtn = i => {
-  const b = mk('button', { type: 'button', className: 'sp-menu', textContent: '⋮', draggable: true, title: tx('法术操作（拖动可移动）', 'Spell actions (drag to move)') });
+  const b = mk('button', { type: 'button', className: 'sp-menu', textContent: '⋮', title: tx('法术操作', 'Spell actions') });
   b.setAttribute('aria-label', `Spell ${i + 1} actions`);
+  return b;
+};
+// Move handle (right side): drag to move, click for move up/down, insert, sort.
+const spellMoveBtn = i => {
+  const b = mk('button', { type: 'button', className: 'sp-menu sp-move', textContent: '⠿', draggable: true, title: tx('拖动移动 / 点击排序', 'Drag to move / click to reorder') });
+  b.setAttribute('aria-label', `Spell ${i + 1} move`);
   return b;
 };
 const spellDot = (sp, i) => {
@@ -113,7 +119,7 @@ const listHead = () => mk('div', { className: 'sp head' }, mk('span'), ...['LV',
 
 function listRow(sp, i) {
   const v = spellValues(sp, 'list');
-  const row = mk('div', { className: `sp${sp?.id ? ' linked' : ''}` }, spellMenuBtn(i), spellDot(sp, i),
+  const row = mk('div', { className: `sp${sp?.id ? ' linked' : ''}` }, spellMenuBtn(i), spellMoveBtn(i), spellDot(sp, i),
     ...['level', 'name', 'time', 'range', 'comp'].map(k => spellCell('textarea', 'c fw', k, v[k], i)),
     spellCell('textarea', 'c fw', 'remark', withSrc(v.src, v.remark), i),
     spellCell('textarea', 'note', 'details', v.details, i));
@@ -125,7 +131,7 @@ function spellCard(sp, i) {
   const pr = (k, label) => mk('div', { className: 'pr' }, mk('span', { textContent: L(label) }), spellCell('input', 'fit', k, v[k], i));
   const card = mk('div', { className: `card${sp?.id ? ' linked' : ''}` },
     mk('div', { className: 'ch' }, mk('label', { className: 'lv' }, mk('span', { textContent: L('LV') }), spellCell('input', '', 'level', v.level, i)),
-      spellCell('input', 'nm', 'name', v.name, i), spellMenuBtn(i), spellDot(sp, i)),
+      spellCell('input', 'nm', 'name', v.name, i), spellMoveBtn(i), spellMenuBtn(i), spellDot(sp, i)),
     pr('time', 'Casting time'), pr('range', 'Range'), pr('comp', 'Components'),
     // remark and details share the card's text area: first line = remark
     spellCell('textarea', '', 'desc', v.remark || v.src ? `${withSrc(v.src, v.remark)}\n${v.details}` : v.details, i));
@@ -230,7 +236,7 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches?.('.spells .fw')) e.preventDefault(); });
 
-// ---------- ⋮ menu: pick / source / move / sort / unlink / discard; drag ⋮ to move ----------
+// ---------- ⋮ menu (left): pick / source / unlink / discard. ⠿ handle (right): move / insert / sort, drag to move ----------
 const SOURCES = [['种族特性', 'Species'], ['起源特性', 'Origin feat'], ['专长', 'Feat'], ['物品', 'Item']];
 // Moves spell i so it lands at position to (an index in the list before the move).
 function moveSpell(from, to) {
@@ -252,6 +258,14 @@ document.addEventListener('click', e => {
   const btn = e.target.closest?.('.sp-menu');
   if (!btn) return;
   const row = btn.closest('[data-i]'), i = +row.dataset.i, arr = spellArr(), sp = arr[i], last = arr.length - 1;
+  if (btn.classList.contains('sp-move')) return menuPop(btn, [
+    [tx('⬆ 上移', '⬆ Move up'), () => moveSpell(i, i - 1), { disabled: i === 0 }],
+    [tx('⬇ 下移', '⬇ Move down'), () => moveSpell(i, i + 2), { disabled: i >= last }],
+    [tx('➕ 在上方插入空行', '➕ Insert blank row above'), () => { if (i <= last) { arr.splice(i, 0, null); renderSpells(); } }, { disabled: i > last }],
+    // anchored to the row: the handle hides once the menu closes
+    [tx('↕ 全部按环阶排序…', '↕ Sort all by level…'), () => confirmPop(row,
+      [tx('按环阶排序全部法术？空行会被移除。', 'Sort all spells by level? Blank rows are removed.')], sortSpells), { disabled: !arr.some(Boolean) }],
+  ]);
   menuPop(btn, [
     [tx('📖 选择法术…', '📖 Pick spell…'), () => openSpellPicker(i)],
     // anchored to the row: the ⋮ button hides once the menu closes
@@ -259,11 +273,6 @@ document.addEventListener('click', e => {
       ...SOURCES.map(([zh, en]) => [tx(zh, en), () => { arr[i].src = tx(zh, en); renderSpells(); }]),
       [tx('✕ 清除来源', '✕ No source'), () => { delete arr[i].src; renderSpells(); }, { disabled: !sp?.src }],
     ]), { disabled: !sp }],
-    [tx('⬆ 上移', '⬆ Move up'), () => moveSpell(i, i - 1), { disabled: i === 0 }],
-    [tx('⬇ 下移', '⬇ Move down'), () => moveSpell(i, i + 2), { disabled: i >= last }],
-    [tx('➕ 在上方插入空行', '➕ Insert blank row above'), () => { if (i <= last) { arr.splice(i, 0, null); renderSpells(); } }, { disabled: i > last }],
-    [tx('↕ 全部按环阶排序…', '↕ Sort all by level…'), () => confirmPop(row,
-      [tx('按环阶排序全部法术？空行会被移除。', 'Sort all spells by level? Blank rows are removed.')], sortSpells), { disabled: !arr.some(Boolean) }],
     [tx('🔗 取消关联（保留文字）', '🔗 Unlink from data (keep text)'), () => unlinkSpell(i), { disabled: !sp?.id }],
     [tx('🗑 丢弃法术', '🗑 Discard spell'), () => {
       const name = spellValues(sp, spellKind()).name.trim() || tx('此法术', 'this spell');
@@ -272,12 +281,12 @@ document.addEventListener('click', e => {
   ]);
 });
 
-// Drag the ⋮ handle onto another row/card: drops before it (upper half) or after it (lower half).
+// Drag the ⠿ handle onto another row/card: drops before it (upper half) or after it (lower half).
 let dragFrom = null;
 const dropSpot = (e, node) => { const r = node.getBoundingClientRect(); return node.classList.contains('card') ? e.clientX > r.left + r.width / 2 : e.clientY > r.top + r.height / 2; };
 const clearDrop = () => document.querySelectorAll('.drop-before, .drop-after').forEach(n => n.classList.remove('drop-before', 'drop-after'));
 document.addEventListener('dragstart', e => {
-  const btn = e.target.closest?.('.sp-menu');
+  const btn = e.target.closest?.('.sp-move');
   if (!btn) return;
   dragFrom = +btn.closest('[data-i]').dataset.i;
   e.dataTransfer.effectAllowed = 'move';
