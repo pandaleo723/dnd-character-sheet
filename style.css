@@ -366,3 +366,7 @@ table { border-collapse: collapse; width: 100%; }
 .zoom-row { display: flex; align-items: center; gap: 1mm; }
 .zoom-row #zoom-reset { min-width: 12mm; }
 .vo-feats small { color: #888; }
+.vt .vt-bonus {
+  width: 52mm; max-width: 52mm; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left;
+  font: 8.5pt monospace; border: 1px dashed #bbb; border-radius: .8mm; padding: .5mm 1mm; background: #fafafa; color: #1a5fb4;
+}

@@ -181,12 +181,16 @@ function buildVarTable() {
     });
     const label = Object.assign(document.createElement('td'), { textContent: tx(v.zh, v.label) });
     const val = document.createElement('td');
-    const input = Object.assign(document.createElement('input'), { className: 'vt-raw' });
+    // Save/skill rows show their bonus rows instead of a formula; clicking opens the same editor as the sheet number.
+    const line = v.readonly && LINES.find(l => lineName(l) === v.label);
+    const input = line
+      ? Object.assign(document.createElement('button'), { type: 'button', className: 'vt-bonus', title: tx('编辑加值', 'Edit bonuses') })
+      : Object.assign(document.createElement('input'), { className: 'vt-raw' });
     input.setAttribute('aria-label', `${name} formula`);
     const reset = Object.assign(document.createElement('button'), { type: 'button', textContent: '↺', title: tx('恢复自动计算', 'Back to auto') });
     if (!v.auto) reset.hidden = true;
-    if (v.readonly) Object.assign(input, { disabled: true, placeholder: tx('点击表上的数值来加加值', 'Click the number on the sheet for bonuses') });
-    input.addEventListener('change', () => { setRaw(varEl(name), input.value); update(); });
+    if (line) input.addEventListener('click', () => openBonusPop(line, input));
+    else input.addEventListener('change', () => { setRaw(varEl(name), input.value); update(); });
     reset.addEventListener('click', () => { setRaw(varEl(name), ''); update(); });
     const td = (...kids) => { const c = document.createElement('td'); c.append(...kids); return c; };
     tr.append(td(code), label, val, td(input), td(reset));
@@ -211,7 +215,8 @@ function refreshVarTable() {
     r.val.textContent = err ? '⚠' : text;
     r.tr.classList.toggle('err', !!err);
     r.tr.title = err;
-    if (r.input !== document.activeElement && !VARS[r.name].readonly) r.input.value = rawOf(el);
+    if (VARS[r.name].readonly) r.input.textContent = bonusSummary(LINES.find(l => lineName(l) === VARS[r.name].label)) || tx('+ 加值', '+ Add bonus');
+    else if (r.input !== document.activeElement) r.input.value = rawOf(el);
     r.reset.disabled = isAuto(el);
   }
 }
@@ -273,7 +278,12 @@ function lineTotal(line, mod, pb) {
 }
 
 // Clicking a save/skill total opens its breakdown and bonus rows. Totals are always recalculated, so they are read-only on the sheet.
-function openBonusPop(line) {
+// "原初秩序：术师 +{max(1, wis_mod)} · ✨万事通" for the Variables tab.
+const bonusSummary = line => [
+  ...(bonuses[lineName(line)] ?? []).filter(r => r.v.trim()).map(r => `${r.n.trim() || tx('加值', 'Bonus')} ${OP_ICON[r.op]}${r.v}`),
+  ...lineEffects(line).map(e => `✨${e.name}`)].join(' · ');
+
+function openBonusPop(line, anchor = line.querySelector('input')) {
   const input = line.querySelector('input'), name = lineName(line);
   const title = Object.assign(document.createElement('p'), { className: 'q', textContent: tx(VARS[VAR_OF.get(input)].zh, name) });
   const sum = Object.assign(document.createElement('p'), { className: 'bp-sum' });
@@ -306,7 +316,7 @@ function openBonusPop(line) {
   const add = mk('button', { type: 'button', className: 'bp-add', textContent: tx('+ 加值', '+ Add bonus') });
   add.addEventListener('click', () => { rows().push({ n: '', op: '+', v: '' }); drawRows(); list.lastChild.querySelector('.bp-name').focus(); });
   drawRows();
-  showPop(input, title, sum, list, add);
+  showPop(anchor, title, sum, list, add);
   showSum();
   (list.querySelector('.vt-raw') ?? add).focus();
 }
