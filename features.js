@@ -9,13 +9,6 @@
 
 const FEATURES = [
   {
-    id: 'magician|druid|xphb', name: { zh: '原初秩序：术师', en: 'Primal Order: Magician' }, src: { zh: '德鲁伊 1级', en: 'Druid 1' },
-    effects: [
-      { add: 'arcana', value: '{max(1, wis_mod)}' },
-      { add: 'nature', value: '{max(1, wis_mod)}' },
-    ],
-  },
-  {
     id: 'jack of all trades|bard|xphb', name: { zh: '万事通', en: 'Jack of All Trades' }, src: { zh: '吟游诗人 2级', en: 'Bard 2' },
     effects: [{ add: 'all_skills', value: '{floor(prof_bonus / 2)}', if: 'not_proficient' }],
   },

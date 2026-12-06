@@ -1,7 +1,7 @@
 // Character state: the whole sheet as one JSON object, for export/import (and later saving/sharing).
 // Shape (version 2): { app: 'dnd-sheet', version: 2, savedAt, fields: { "<aria-label>": value },
 //   bonuses: { "Nature": [{ n: 'Magician', op: '+'|'='|'>='|'<=', v: '{max(1, wis_mod)}' }] } (save/skill bonus rows, vars.js; optional),
-//   features: ['magician|druid|xphb', ...] (active feature ids, features.js; optional),
+//   features: ['jack of all trades|bard|xphb', ...] (active feature ids, features.js; optional),
 //   layout: 'classic' | 'alt', view: 'list' | 'cards', extraPages, spells: { list: [...], cards: [...] } }
 // - Text fields store their raw text (formulas like "DC {spell_save_dc}" stay as typed), checkboxes store booleans.
 // - Computed fields (proficiency bonus, modifiers, spell stats) are left out while on auto.
