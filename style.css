@@ -381,6 +381,8 @@ table { border-collapse: collapse; width: 100%; }
 .sp.drop-after { box-shadow: 0 2px 0 #1a5fb4; }
 .card.drop-before { box-shadow: -3px 0 0 #1a5fb4; }
 .card.drop-after { box-shadow: 3px 0 0 #1a5fb4; }
+/* spell that starts on a new page (⤓ in the ⠿ menu): dashed mark above it (screen only) */
+@media screen { .sp.brk { border-top: 1px dashed #1a5fb4; } .card.brk { outline: 1px dashed #1a5fb4; } }
 
 /* ↕ sort button beside the spell box title (screen only) */
 .box h3:has(.sp-sort) { position: relative; }

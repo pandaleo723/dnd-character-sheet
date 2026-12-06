@@ -5,6 +5,7 @@
 //   fields that differ from the data. Emptying a linked field brings the data text back (type a space to blank it).
 // - src: where the spell comes from ("种族特性", "起源特性", an item...), shown before the remark as "src || remark"
 //   like the Chinese template; typing "x || ..." in the remark sets it.
+// - brk: starts on a new page (blank rows fill the rest of the page before it, so it stays put when spells are added above).
 // - m: marker ticked. snap: the data text, kept for spells outside SRD 5.2 so other devices without data.js can show them.
 // null = a blank row. "Unlink" keeps the text and stops following the data.
 // Rows flow page to page like text: a row that no longer fits moves to the next page, pages are added as needed.
@@ -119,7 +120,7 @@ const listHead = () => mk('div', { className: 'sp head' }, mk('span'), ...['LV',
 
 function listRow(sp, i) {
   const v = spellValues(sp, 'list');
-  const row = mk('div', { className: `sp${sp?.id ? ' linked' : ''}` }, spellMenuBtn(i), spellMoveBtn(i), spellDot(sp, i),
+  const row = mk('div', { className: `sp${sp?.id ? ' linked' : ''}${sp?.brk ? ' brk' : ''}` }, spellMenuBtn(i), spellMoveBtn(i), spellDot(sp, i),
     ...['level', 'name', 'time', 'range', 'comp'].map(k => spellCell('textarea', 'c fw', k, v[k], i)),
     spellCell('textarea', 'c fw', 'remark', withSrc(v.src, v.remark), i),
     spellCell('textarea', 'note', 'details', v.details, i));
@@ -129,7 +130,7 @@ function listRow(sp, i) {
 function spellCard(sp, i) {
   const v = spellValues(sp, 'cards');
   const pr = (k, label) => mk('div', { className: 'pr' }, mk('span', { textContent: L(label) }), spellCell('input', 'fit', k, v[k], i));
-  const card = mk('div', { className: `card${sp?.id ? ' linked' : ''}` },
+  const card = mk('div', { className: `card${sp?.id ? ' linked' : ''}${sp?.brk ? ' brk' : ''}` },
     mk('div', { className: 'ch' }, mk('label', { className: 'lv' }, mk('span', { textContent: L('LV') }), spellCell('input', '', 'level', v.level, i)),
       spellCell('input', 'nm', 'name', v.name, i), spellMoveBtn(i), spellMenuBtn(i), spellDot(sp, i)),
     pr('time', 'Casting time'), pr('range', 'Range'), pr('comp', 'Components'),
@@ -144,7 +145,7 @@ const pageTools = document.getElementById('page-tools');
 
 function renderSpells() {
   const kind = spellKind(), arr = spellArr();
-  const act = document.activeElement?.closest?.('.spells [data-i]') && document.activeElement;
+  const act = document.activeElement?.closest?.('.spells [data-i]:not([data-at])') && document.activeElement;
   const refocus = act && [act.closest('[data-i]').dataset.i, act.dataset.k];
   document.body.dataset.layout = spellState.layout;
   document.querySelectorAll('.page.extra').forEach(p => p.remove());
@@ -177,14 +178,22 @@ function renderSpells() {
   const make = (sp, i) => (kind === 'cards' ? spellCard(sp, i) : listRow(sp, i));
 
   let n = 0, i = 0;
-  for (; i < arr.length; i++) { const node = make(arr[i], i); while (!place(n, node)) n++; }
+  for (; i < arr.length; i++) {
+    if (arr[i]?.brk && count(box(n))) {
+      // page break: blank rows fill this page; data-at marks them as slots before spell i (see realize)
+      for (let k = 0; k < 80; k++) { const f = make(null, i + k); f.dataset.at = i; if (!place(n, f)) break; }
+      n++;
+    }
+    const node = make(arr[i], i);
+    while (!place(n, node)) n++;
+  }
   for (let k = boxes.length, end = k + spellState.extraPages; k < end; k++) box(k); // pages added with "+ Add spell page"
   for (; n < boxes.length; n++) for (let guard = 0; guard < 80 && place(n, make(null, i)); guard++) i++; // empty rows fill the rest
 
   const last = boxes.at(-1);
   last.closest('.page').after(pageTools);
   document.getElementById('page-del').hidden = !(spellState.extraPages && [...last.querySelectorAll(':scope > [data-i]')].every(r => +r.dataset.i >= arr.length));
-  if (refocus) document.querySelector(`.spells [data-i="${refocus[0]}"] [data-k="${refocus[1]}"]`)?.focus({ preventScroll: true });
+  if (refocus) document.querySelector(`.spells [data-i="${refocus[0]}"]:not([data-at]) [data-k="${refocus[1]}"]`)?.focus({ preventScroll: true });
 }
 
 function addSpellPage(prep) {
@@ -217,9 +226,23 @@ function setRemark(sp, text, kind) {
   setSpellKey(sp, 'remark', remark, kind);
 }
 
+// A blank row before a page break stands for a slot that isn't in the list yet: using it inserts
+// blank entries before the break spell so this row becomes a real one. Returns how many were inserted.
+function realize(row) {
+  if (row.dataset.at === undefined) return 0;
+  const at = +row.dataset.at, k = +row.dataset.i - at + 1;
+  spellArr().splice(at, 0, ...Array(k).fill(null));
+  // the other slots of this break: those up to this row are now real, the rest now sit before spell i + 1
+  for (const f of document.querySelectorAll(`.spells [data-at="${at}"]`)) {
+    if (+f.dataset.i <= +row.dataset.i) delete f.dataset.at; else f.dataset.at = +row.dataset.i + 1;
+  }
+  return k;
+}
+
 document.addEventListener('change', e => {
   const tgt = e.target, row = tgt.closest?.('.spells [data-i]');
   if (!row) return;
+  realize(row);
   const kind = spellKind(), arr = spellArr(), i = +row.dataset.i;
   while (arr.length <= i) arr.push(null);
   const sp = arr[i] ||= { f: {} };
@@ -261,14 +284,18 @@ function sortSpells() {
 document.addEventListener('click', e => {
   const btn = e.target.closest?.('.sp-menu');
   if (!btn) return;
-  const row = btn.closest('[data-i]'), i = +row.dataset.i, arr = spellArr(), sp = arr[i], last = arr.length - 1;
+  const row = btn.closest('[data-i]'), i = +row.dataset.i, arr = spellArr(), slot = row.dataset.at !== undefined;
+  const sp = slot ? null : arr[i], last = arr.length - 1;
+  const go = fn => () => { realize(row); fn(); }; // a blank slot before a page break becomes real first
   if (btn.classList.contains('sp-move')) return menuPop(btn, [
-    [tx('⬆ 上移', '⬆ Move up'), () => moveSpell(i, i - 1), { disabled: i === 0 }],
-    [tx('⬇ 下移', '⬇ Move down'), () => moveSpell(i, i + 2), { disabled: i >= last }],
-    [tx('➕ 在上方插入空行', '➕ Insert blank row above'), () => { if (i <= last) { arr.splice(i, 0, null); renderSpells(); } }, { disabled: i > last }],
+    [tx('⬆ 上移', '⬆ Move up'), () => moveSpell(i, i - 1), { disabled: slot || i === 0 }],
+    [tx('⬇ 下移', '⬇ Move down'), () => moveSpell(i, i + 2), { disabled: slot || i >= last }],
+    [tx('➕ 在上方插入空行', '➕ Insert blank row above'), () => { arr.splice(i, 0, null); renderSpells(); }, { disabled: slot || i > last }],
+    [sp?.brk ? tx('✕ 不再从新页开始', "✕ Don't start a new page") : tx('⤓ 从新页开始', '⤓ Start on a new page'),
+      () => { if (sp.brk) delete sp.brk; else sp.brk = true; renderSpells(); }, { disabled: !sp }],
   ]);
   menuPop(btn, [
-    [tx('📖 选择法术…', '📖 Pick spell…'), () => openSpellPicker(i)],
+    [tx('📖 选择法术…', '📖 Pick spell…'), go(() => openSpellPicker(i))],
     // anchored to the row: the ⋮ button hides once the menu closes
     [tx('🏷 来源…', '🏷 Source…'), () => menuPop(row, [
       ...SOURCES.map(([zh, en]) => [tx(zh, en), () => { arr[i].src = tx(zh, en); renderSpells(); }]),
@@ -296,6 +323,7 @@ const clearDrop = () => document.querySelectorAll('.drop-before, .drop-after').f
 document.addEventListener('dragstart', e => {
   const btn = e.target.closest?.('.sp-move');
   if (!btn) return;
+  if (btn.closest('[data-at]')) return e.preventDefault(); // blank slot before a page break: nothing to move
   dragFrom = +btn.closest('[data-i]').dataset.i;
   e.dataTransfer.effectAllowed = 'move';
   e.dataTransfer.setData('text/plain', '');
@@ -312,7 +340,10 @@ document.addEventListener('drop', e => {
   const node = dragFrom !== null && e.target.closest?.('.spells [data-i]');
   if (!node) return;
   e.preventDefault();
-  const to = +node.dataset.i + (dropSpot(e, node) ? 1 : 0), from = dragFrom;
+  let from = dragFrom;
+  const at = node.dataset.at === undefined ? Infinity : +node.dataset.at, added = realize(node);
+  if (from >= at) from += added;
+  const to = +node.dataset.i + (dropSpot(e, node) ? 1 : 0);
   dragFrom = null;
   clearDrop();
   if (to !== from && to !== from + 1) moveSpell(from, to);
@@ -421,6 +452,7 @@ function getSpellState() {
     if (Object.keys(sp.f).length) o.f = { ...sp.f };
     if (sp.m) o.m = true;
     if (sp.src) o.src = sp.src;
+    if (sp.brk) o.brk = true;
     const s = SPELL_BY_ID.get(sp.id);
     if (s && !s.srd52) o.snap = { ...spellDefaults(sp, 'list'), desc: spellDefaults(sp, 'cards').details };
     else if (!s && sp.snap) o.snap = sp.snap;
@@ -440,6 +472,7 @@ function setSpellState(d = {}) {
     if (str(sp.id)) o.id = sp.id;
     if (sp.m === true) o.m = true;
     if (str(sp.src) && sp.src.trim()) o.src = sp.src.trim();
+    if (sp.brk === true) o.brk = true;
     if (o.id && sp.snap && typeof sp.snap === 'object') {
       o.snap = Object.fromEntries([...SPELL_KEYS, 'desc'].filter(k => str(sp.snap[k])).map(k => [k, sp.snap[k]]));
     }
