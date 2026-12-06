@@ -2,7 +2,8 @@
 // Shape (version 2): { app: 'dnd-sheet', version: 2, savedAt, fields: { "<aria-label>": value },
 //   bonuses: { "Nature": [{ n: 'Magician', op: '+'|'='|'>='|'<=', v: '{max(1, wis_mod)}' }] } (save/skill bonus rows, vars.js; optional),
 //   features: ['jack of all trades|bard|xphb', ...] (active feature ids, features.js; optional),
-//   layout: 'classic' | 'alt', view: 'list' | 'cards', extraPages, spells: { list: [...], cards: [...] } }
+//   layout: 'classic' | 'alt', view: 'list' | 'cards', extraPages, spells: { list: [...], cards: [...] },
+//   image: 'data:image/webp;base64,...' (character design picture on page 2; optional) }
 // - Text fields store their raw text (formulas like "DC {spell_save_dc}" stay as typed), checkboxes store booleans.
 // - Computed fields (proficiency bonus, modifiers, spell stats) are left out while on auto.
 // - Labels used twice (e.g. "Race" on pages 1 and 2) get "#2" on the second one.
@@ -35,7 +36,7 @@ function getCharacter() {
     else if (!isAuto(el) && rawOf(el) !== '') fields[key] = rawOf(el);
   }
   for (const [key, btn] of profButtons()) if (btn.dataset.p !== '0') fields[key] = +btn.dataset.p;
-  return { app: CHAR_APP, version: CHAR_VERSION, savedAt: new Date().toISOString(), fields, bonuses: getBonuses(), features: getFeatures(), ...getSpellState() };
+  return { app: CHAR_APP, version: CHAR_VERSION, savedAt: new Date().toISOString(), fields, bonuses: getBonuses(), features: getFeatures(), ...getSpellState(), ...(artImage && { image: artImage }) };
 }
 
 // Version 1 kept each spell row/card as separate fields: "Spell list 3 name", "Spell card 2 description", ...
@@ -85,6 +86,7 @@ function setCharacter(data) {
   }
   setBonuses({ ...oldBonuses, ...data.bonuses });
   setFeatures(data.features);
+  setArt(typeof data.image === 'string' && data.image.startsWith('data:image/') ? data.image : '');
   update();
   return Object.keys(f).filter(k => !used.has(k)).length;
 }
@@ -108,6 +110,37 @@ async function importCharacter(file) {
     R20U.toast(tx(`导入失败：${err.message}`, `Import failed: ${err.message}`));
   }
 }
+
+// Character design picture: click the box to pick one (or replace / remove it). Stored inside the character
+// as a data URL, shrunk to at most ART_MAX px on the long side so saves and exports stay small.
+const ART_MAX = 1600;
+const artBox = document.querySelector('.art'), artImg = artBox.querySelector('img'), artInput = document.getElementById('art-file');
+let artImage = '';
+function setArt(url) {
+  artImage = url;
+  artImg.hidden = !url;
+  if (url) artImg.src = url; else artImg.removeAttribute('src');
+  artBox.classList.toggle('has-img', !!url);
+}
+artBox.addEventListener('click', () => {
+  if (!artImage) return artInput.click();
+  menuPop(artBox, [[tx('🖼 更换图片…', '🖼 Replace picture…'), () => artInput.click()],
+    [tx('🗑 移除图片', '🗑 Remove picture'), () => { setArt(''); scheduleSave(); }, { danger: true }]]);
+});
+artInput.addEventListener('change', async () => {
+  const file = artInput.files[0];
+  artInput.value = '';
+  if (!file) return;
+  try {
+    const bmp = await createImageBitmap(file), k = Math.min(1, ART_MAX / Math.max(bmp.width, bmp.height));
+    const c = Object.assign(document.createElement('canvas'), { width: Math.round(bmp.width * k), height: Math.round(bmp.height * k) });
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    setArt(c.toDataURL('image/webp', 0.9)); // webp keeps transparency and is far smaller than png
+    scheduleSave();
+  } catch {
+    R20U.toast(tx('无法读取这张图片', 'Could not read that picture'));
+  }
+});
 
 const importInput = document.getElementById('import-file');
 document.getElementById('export-btn').addEventListener('click', exportCharacter);
