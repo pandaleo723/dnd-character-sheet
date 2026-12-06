@@ -236,7 +236,7 @@ table { border-collapse: collapse; width: 100%; }
 }
 .sp-menu:hover { background: #333; color: #fff; }
 .sp:not(.head)::before { content: ''; position: absolute; right: 100%; top: 0; bottom: 0; width: 6mm; }
-.sp > .sp-menu { position: absolute; right: calc(100% + 1mm); bottom: .5mm; width: 4mm; height: 5mm; z-index: 2; }
+.sp > .sp-menu { position: absolute; right: calc(100% + 1mm); top: .5mm; width: 4mm; height: 5mm; z-index: 2; }
 .sp:hover > .sp-menu, .sp:focus-within > .sp-menu { display: block; }
 .sp:not(.head):hover > .c, .sp:not(.head):hover > .note { background: #fffbea; }
 .card { position: relative; }
@@ -272,7 +272,6 @@ table { border-collapse: collapse; width: 100%; }
 .pop .yn { display: flex; justify-content: flex-end; gap: 1.5mm; }
 .pop .yn button { border: 1px solid #999; background: #fff; border-radius: 1mm; padding: .8mm 4mm; }
 .pop .yn button.danger { border-color: #b5121b; }
-.vars-pop { padding: 2mm 3mm; }
 .vt { border-collapse: collapse; font-size: 8.5pt; }
 .vt th { text-align: left; font-weight: normal; color: #666; padding: .5mm 1.5mm; border-bottom: 1px solid #ccc; white-space: nowrap; }
 .vt td { padding: .4mm 1.5mm; border-bottom: 1px solid #eee; white-space: nowrap; }
@@ -288,12 +287,20 @@ table { border-collapse: collapse; width: 100%; }
   background: #fff; border-radius: 2mm; padding: 2.5mm 3mm; box-shadow: 0 1px 6px #0005;
 }
 .vo-body [role="radiogroup"] { display: flex; flex-direction: column; gap: 1mm; }
-.vo-toggle {
+/* side tabs: hide/show, then one tab per panel (settings, variables) */
+.vo-tabs { display: flex; flex-direction: column; gap: 1mm; margin-top: 2mm; }
+.vo-toggle, .vo-tab {
   background: #fff; border: 0; border-radius: 2mm 0 0 2mm; box-shadow: 0 1px 6px #0005;
-  padding: 2mm 1.5mm; margin-top: 2mm; cursor: pointer; font-size: 8pt; line-height: 1;
+  padding: 2mm 1.5mm; cursor: pointer; font-size: 8pt; line-height: 1;
 }
-.view-opt.collapsed .vo-body { display: none; }
+.vo-tab { color: #888; background: #eee; font-family: monospace; }
+.vo-tab[aria-pressed="true"] { color: #1a5fb4; background: #fff; }
+.vo-body[hidden], .view-opt.collapsed .vo-body { display: none; }
+.view-opt.collapsed .vo-tab { border-radius: 2mm; }
 .view-opt.collapsed .vo-toggle { border-radius: 2mm; }
+.vo-vars { max-height: calc(100vh - 12mm); overflow: auto; }
+.vt code { cursor: copy; }
+.vt code:hover { text-decoration: underline; }
 .view-opt label { cursor: pointer; display: flex; align-items: center; gap: 1mm; white-space: nowrap; }
 .view-opt input { width: auto; margin: 0; }
 @media print { .view-opt { display: none; } }
@@ -336,3 +343,17 @@ table { border-collapse: collapse; width: 100%; }
 .char-row { display: flex; flex-direction: column; gap: 1mm; padding-bottom: 2mm; border-bottom: 1px solid #ddd; }
 .char-row select { font: inherit; max-width: 45mm; }
 .char-btns { display: flex; gap: 1mm; }
+
+/* save/skill totals: click opens the bonus popup (vars.js); blue = has a bonus (screen only) */
+.sv .line input.u, .sk .line input.u { cursor: pointer; }
+.page input.has-bonus { color: #1a5fb4; }
+@media print { .page input.has-bonus { color: inherit; } }
+.bp-sum { margin: 0 2mm 1.5mm; color: #555; white-space: nowrap; }
+.pop .vt-raw { width: 60mm; font: 8.5pt monospace; border: 1px solid #ccc; border-radius: .8mm; padding: .8mm 1mm; margin: 0 2mm 1.5mm; display: block; }
+
+/* sheet zoom (settings panel): scales the pages only, not the panel; print is always 100% */
+.page, .page-tools { zoom: var(--sheet-zoom, 1); }
+@media print { .page, .page-tools { zoom: 1; } }
+.zoom-row { display: flex; align-items: center; gap: 1mm; }
+.zoom-row #zoom-reset { min-width: 12mm; }
+.vo-feats small { color: #888; }

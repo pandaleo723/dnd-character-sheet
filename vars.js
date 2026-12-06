@@ -1,7 +1,7 @@
 // Variables: "{expr}" in any sheet text field shows its value, e.g. "DC {spell_save_dc}" -> "DC 13",
 // "{spell_mod + 2}" -> "5". Expressions allow numbers, variables, + - * / ( ) and floor/ceil/min/max.
 // Computed fields (proficiency bonus, ability modifiers, spell stats) hold a formula by default ("auto");
-// typing over one keeps the typed value until it is cleared or reset with ↺ in the Variables table.
+// typing over one keeps the typed value until it is cleared or reset with ↺ in the Variables tab.
 // A field's raw text is kept in dataset.raw while it holds "{...}": focus shows the raw text, leaving shows the result.
 // A formula that refers back to itself (directly or through other variables) shows in red instead of looping.
 // Uses field(), toNum(), signed(), ABILITIES, ABILITY_ALIAS, prefs and tx() from app.js.
@@ -29,6 +29,14 @@ Object.assign(VARS, {
     auto: () => { const i = spellAbilityIndex(); return i === undefined ? '' : `{${ABBR[i]}_mod}`; } },
   spell_save_dc: { label: 'Spell saving throw DC', zh: '法术豁免DC', auto: () => '{8 + spell_mod + prof_bonus}' },
   spell_attack: { label: 'Spell attack roll bonus', zh: '法术攻击加值', auto: () => '{spell_mod + prof_bonus}', signed: true },
+});
+
+// Save/skill bonuses (hidden inputs added by app.js): "Nature bonus" -> nature_bonus, "Wisdom saving throw bonus" -> wis_save_bonus.
+document.querySelectorAll('.page .line .bonus').forEach(el => {
+  const label = el.getAttribute('aria-label'), base = label.replace(/ bonus$/, '');
+  const save = ABILITIES.findIndex(a => base === `${a} saving throw`);
+  const name = save >= 0 ? `${ABBR[save]}_save_bonus` : `${base.toLowerCase().replace(/ /g, '_')}_bonus`;
+  VARS[name] = { label, get zh() { return save >= 0 ? `${ABIL_ZH[save]}豁免加值` : `${SHEET_ZH[base] ?? base}加值`; } };
 });
 
 const varEl = name => field(VARS[name].label);
@@ -147,12 +155,28 @@ document.addEventListener('focusout', e => {
   update();
 });
 
-// ---- Variables table (settings panel) ----
+// ---- Variables table (its own tab in the settings panel, stays open while the sheet is edited) ----
+const varsPanel = document.getElementById('vo-vars');
 let varTable = null;
-function openVarTable(anchor) {
+
+// Copies text; navigator.clipboard needs https or localhost, so plain-http LAN falls back to execCommand.
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return; } catch { /* fall back */ }
+  const ta = Object.assign(document.createElement('textarea'), { value: text });
+  document.body.append(ta);
+  ta.select();
+  document.execCommand('copy');
+  ta.remove();
+}
+
+function buildVarTable() {
   const rows = Object.entries(VARS).map(([name, v]) => {
     const tr = document.createElement('tr');
-    const code = Object.assign(document.createElement('code'), { textContent: `{${name}}` });
+    const code = Object.assign(document.createElement('code'), { textContent: `{${name}}`, title: tx('点击复制', 'Click to copy') });
+    code.addEventListener('click', async () => {
+      await copyText(code.textContent);
+      R20U.toast(tx(`已复制 ${code.textContent}`, `Copied ${code.textContent}`));
+    });
     const label = Object.assign(document.createElement('td'), { textContent: tx(v.zh, v.label) });
     const val = document.createElement('td');
     const input = Object.assign(document.createElement('input'), { className: 'vt-raw' });
@@ -171,15 +195,14 @@ function openVarTable(anchor) {
   [tx('变量', 'Variable'), tx('名称', 'Field'), tx('数值', 'Value'), tx('公式 / 数值', 'Formula / value'), ''].forEach(h => head.append(Object.assign(document.createElement('th'), { textContent: h })));
   table.append(head, ...rows.map(r => r.tr));
   const note = Object.assign(document.createElement('p'), { className: 'vt-note',
-    textContent: tx('在任何文字栏输入 {变量} 会显示数值，例如 DC {spell_save_dc}。红色 = 公式有误或循环引用。',
-      'Type {variable} in any text field to show its value, e.g. DC {spell_save_dc}. Red = bad formula or a loop.') });
+    textContent: tx('在任何文字栏输入 {变量} 会显示数值，例如 DC {spell_save_dc}。点击变量名可复制。红色 = 公式有误或循环引用。',
+      'Type {variable} in any text field to show its value, e.g. DC {spell_save_dc}. Click a variable name to copy it. Red = bad formula or a loop.') });
   varTable = { rows };
-  const p = showPop(anchor, note, table);
-  p.classList.add('vars-pop');
+  varsPanel.replaceChildren(note, table);
   refreshVarTable();
 }
 function refreshVarTable() {
-  if (!varTable || !document.querySelector('.vars-pop')) { varTable = null; return; }
+  if (!varTable || varsPanel.hidden) return;
   for (const r of varTable.rows) {
     const el = varEl(r.name), { text, err } = renderField(el);
     r.val.textContent = err ? '⚠' : text;
@@ -189,7 +212,52 @@ function refreshVarTable() {
     r.reset.disabled = isAuto(el);
   }
 }
-document.getElementById('vars-btn').addEventListener('click', e => openVarTable(e.currentTarget));
+
+// Side tabs: settings / variables. Clicking a tab also opens a collapsed panel; the page and ▶ always open on Settings.
+const voTabs = [...document.querySelectorAll('.vo-tab')];
+function showTab(id) {
+  for (const b of voTabs) {
+    b.setAttribute('aria-pressed', b.dataset.tab === id);
+    document.getElementById(b.dataset.tab).hidden = b.dataset.tab !== id;
+  }
+  if (id === 'vo-vars') buildVarTable();
+  if (id === 'vo-feats') buildFeatList();
+}
+voTabs.forEach(b => b.addEventListener('click', () => { setPanel(true); showTab(b.dataset.tab); }));
+voToggle.addEventListener('click', () => { if (voToggle.getAttribute('aria-expanded') === 'true') showTab('vo-body'); });
+langSelect.addEventListener('change', () => { if (!varsPanel.hidden) buildVarTable(); });
+
+// Clicking a save/skill total opens its breakdown with a wide bonus input (same value as its Variables row).
+// Totals are always recalculated, so they are read-only on the sheet.
+function openBonusPop(line) {
+  const input = line.querySelector('input'), bonusEl = line.querySelector('.bonus');
+  const name = input.getAttribute('aria-label');
+  const ab = ABILITIES.find(a => field(`${a} score`).closest('.ab').contains(line));
+  const title = Object.assign(document.createElement('p'), { className: 'q', textContent: tx(SHEET_ZH[name] ?? `${ABIL_ZH[ABILITIES.indexOf(ab)]}豁免`, name) });
+  const sum = Object.assign(document.createElement('p'), { className: 'bp-sum' });
+  const box = Object.assign(document.createElement('input'), { className: 'vt-raw', value: rawOf(bonusEl), placeholder: '{max(1, wis_mod)}' });
+  box.setAttribute('aria-label', `${name} bonus formula`);
+  const showSum = () => {
+    const n = l => toNum(renderField(field(l)).text) ?? 0;
+    const p = +line.querySelector('.pf').dataset.p, b = renderField(bonusEl);
+    sum.textContent = [`${tx(ABIL_ZH[ABILITIES.indexOf(ab)], ab.slice(0, 3))} ${signed(n(`${ab} modifier`))}`,
+      p ? `${tx('熟练', 'Prof')} ${signed(p * n('Proficiency bonus'))}` : '',
+      ...lineEffects(line).map(e => `${e.name} ${e.err ? '⚠' : signed(e.value)}`),
+      b.text.trim() ? `${tx('加值', 'Bonus')} ${b.err ? '⚠' : signed(toNum(b.text) ?? 0)}` : ''].filter(Boolean).join(' · ') + ` = ${input.value}`;
+    sum.title = b.err;
+  };
+  box.addEventListener('input', () => { setRaw(bonusEl, box.value); update(); showSum(); });
+  const row = Object.assign(document.createElement('div'), { className: 'yn' });
+  row.append(popButton(tx('清除加值', 'Clear bonus'), () => { setRaw(bonusEl, ''); update(); }));
+  showPop(input, title, sum, box, row);
+  showSum();
+  box.focus();
+}
+document.querySelectorAll('.page .sv .line, .page .sk .line').forEach(line => {
+  const input = line.querySelector('input');
+  input.readOnly = true;
+  input.addEventListener('click', () => openBonusPop(line));
+});
 
 // Computed fields start on auto.
 for (const [name, v] of Object.entries(VARS)) if (v.auto) setRaw(varEl(name), '');

@@ -1,4 +1,4 @@
-// One small popup at a time (menus, Yes/No confirms, the Variables table), placed under its anchor.
+// One small popup at a time (menus, Yes/No confirms), placed under its anchor.
 // Closes on a click outside, Esc, or scrolling the page. Screen only.
 
 let popEl = null;

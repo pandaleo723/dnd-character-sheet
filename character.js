@@ -1,5 +1,6 @@
 // Character state: the whole sheet as one JSON object, for export/import (and later saving/sharing).
 // Shape (version 2): { app: 'dnd-sheet', version: 2, savedAt, fields: { "<aria-label>": value },
+//   features: ['magician|druid|xphb', ...] (active feature ids, features.js; optional),
 //   layout: 'classic' | 'alt', view: 'list' | 'cards', extraPages, spells: { list: [...], cards: [...] } }
 // - Text fields store their raw text (formulas like "DC {spell_save_dc}" stay as typed), checkboxes store booleans.
 // - Computed fields (proficiency bonus, modifiers, spell stats) are left out while on auto.
@@ -33,7 +34,7 @@ function getCharacter() {
     else if (!isAuto(el) && rawOf(el) !== '') fields[key] = rawOf(el);
   }
   for (const [key, btn] of profButtons()) if (btn.dataset.p !== '0') fields[key] = +btn.dataset.p;
-  return { app: CHAR_APP, version: CHAR_VERSION, savedAt: new Date().toISOString(), fields, ...getSpellState() };
+  return { app: CHAR_APP, version: CHAR_VERSION, savedAt: new Date().toISOString(), fields, features: getFeatures(), ...getSpellState() };
 }
 
 // Version 1 kept each spell row/card as separate fields: "Spell list 3 name", "Spell card 2 description", ...
@@ -74,6 +75,7 @@ function setCharacter(data) {
   }
   if (v1) Object.keys(f).filter(k => /^Spell (list|card) \d+ /.test(k)).forEach(k => used.add(k));
   setSpellState(v1 ? spellsFromV1(f) : data);
+  setFeatures(data.features);
   update();
   return Object.keys(f).filter(k => !used.has(k)).length;
 }

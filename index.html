@@ -18,6 +18,7 @@
 <script src="spell-notes.js" defer></script>
 <script src="app.js" defer></script>
 <script src="vars.js" defer></script>
+<script src="features.js" defer></script>
 <script src="popup.js" defer></script>
 <script src="character.js" defer></script>
 <script src="sheet-lang.js" defer></script>
@@ -28,7 +29,12 @@
 
 <!-- view option: screen only, not part of the sheet -->
 <div class="view-opt">
-  <button type="button" class="vo-toggle" aria-expanded="true" aria-controls="vo-body" title="Hide / show settings">▶</button>
+  <div class="vo-tabs">
+    <button type="button" class="vo-toggle" aria-expanded="true" aria-controls="vo-body" title="Hide / show settings">▶</button>
+    <button type="button" class="vo-tab" data-tab="vo-body" title="Settings" aria-pressed="true">⚙️</button>
+    <button type="button" class="vo-tab" data-tab="vo-vars" title="Variables" aria-pressed="false">{x}</button>
+    <button type="button" class="vo-tab" data-tab="vo-feats" title="Features" aria-pressed="false">✨</button>
+  </div>
   <div class="vo-body" id="vo-body">
   <div class="char-row">
     <select id="char-list" aria-label="Saved characters" title="Saved in this browser (autosave)"></select>
@@ -44,12 +50,14 @@
     <label><input type="radio" name="spellview" id="sv-cards"> Spell cards</label>
   </div>
   <label title="Sort by level and copy the spells into the other view"><input type="checkbox" id="convert-opt" checked> Convert spells when switching</label>
-  <button type="button" id="vars-btn">Variables {x}</button>
+  <div class="zoom-row">Zoom <button type="button" id="zoom-out" title="Zoom out sheet">−</button><button type="button" id="zoom-reset" title="Back to 100%">100%</button><button type="button" id="zoom-in" title="Zoom in sheet">+</button></div>
   <label>Language <select id="lang-opt" aria-label="Language"><option value="zh">中文</option><option value="en">English</option></select></label>
   <button type="button" id="export-btn">Export JSON</button>
   <button type="button" id="import-btn">Import JSON</button>
   <input type="file" id="import-file" accept=".json,application/json" hidden>
   </div>
+  <div class="vo-body vo-vars" id="vo-vars" hidden></div>
+  <div class="vo-body vo-feats" id="vo-feats" hidden></div>
 </div>
 
 <!-- ================= PAGE 1 ================= -->

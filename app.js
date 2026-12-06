@@ -30,6 +30,10 @@ document.querySelectorAll('.sv .line, .sk .line').forEach(line => {
     update();
   });
   line.prepend(btn);
+  // Extra bonus (number or "{formula}", e.g. Magician's "{max(1, wis_mod)}"), edited in the skill's popup or the Variables tab.
+  const bonus = Object.assign(document.createElement('input'), { type: 'hidden', className: 'bonus' });
+  bonus.setAttribute('aria-label', `${name} bonus`);
+  line.append(bonus);
 });
 
 // Saves, skills, passive perception and initiative from the modifiers and proficiency bonus.
@@ -42,8 +46,14 @@ function update() {
     const mod = shown(`${ab} modifier`);
     if (mod === null) continue; // leave this ability's fields alone until it has a modifier
     field(`${ab} score`).closest('.ab').querySelectorAll('.line').forEach(line => {
-      const total = mod + (+line.querySelector('.pf').dataset.p) * pb;
-      line.querySelector('input').value = signed(total);
+      const b = renderField(line.querySelector('.bonus')), input = line.querySelector('input');
+      const fx = lineEffects(line); // active features (features.js)
+      const total = mod + (+line.querySelector('.pf').dataset.p) * pb + (toNum(b.text) ?? 0) + fx.reduce((s, e) => s + e.value, 0);
+      input.value = signed(total);
+      input.classList.toggle('has-bonus', b.text.trim() !== '' || fx.length > 0);
+      const err = b.err || fx.find(e => e.err)?.err || '';
+      input.classList.toggle('tpl-err', !!err);
+      input.title = err;
       if (line.querySelector('input').getAttribute('aria-label') === 'Perception') {
         field('Passive perception').value = 10 + total;
       }
@@ -84,6 +94,20 @@ let panelOpen = true;
 try { panelOpen = localStorage.getItem('sheet.panel') !== '0'; } catch { /* storage blocked */ }
 setPanel(panelOpen);
 voToggle.addEventListener('click', () => setPanel(voToggle.getAttribute('aria-expanded') !== 'true'));
+
+// Sheet zoom (browser zoom would scale the settings panel too); remembered in this browser.
+const zoomReset = document.getElementById('zoom-reset');
+let sheetZoom = 1;
+const setZoom = z => {
+  sheetZoom = Math.min(2, Math.max(0.5, Math.round(z * 10) / 10));
+  document.documentElement.style.setProperty('--sheet-zoom', sheetZoom);
+  zoomReset.textContent = `${Math.round(sheetZoom * 100)}%`;
+  try { localStorage.setItem('sheet.zoom', sheetZoom); } catch { /* ignore */ }
+};
+try { setZoom(+localStorage.getItem('sheet.zoom') || 1); } catch { setZoom(1); }
+document.getElementById('zoom-out').addEventListener('click', () => setZoom(sheetZoom - 0.1));
+document.getElementById('zoom-in').addEventListener('click', () => setZoom(sheetZoom + 0.1));
+zoomReset.addEventListener('click', () => setZoom(1));
 
 const other = () => (prefs.lang === 'zh' ? 'en' : 'zh');
 const t = loc => loc?.[prefs.lang] || loc?.en || '';

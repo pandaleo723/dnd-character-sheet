@@ -26,7 +26,7 @@ const shortDuration = s => (prefs.lang === 'zh'
   : s.duration.en.replace(/^Up to /, '').replace(/ minutes?$/, ' min').replace(/ hours?$/, ' hr'));
 // "Ritual · Conc · 10 min" / "仪式 · 专注 · 10分钟"
 const spellRemark = s => [s.ritual && tx('仪式', 'Ritual'), s.concentration && tx('专注', 'Conc'), shortDuration(s)].filter(Boolean).join(' · ');
-const spellComps = s => ['v', 's', 'm'].filter(c => s.components[c]).map(c => tx({ v: '声', s: '姿', m: '材' }[c], c.toUpperCase())).join(tx('-', ', '));
+const spellComps = s => ['v', 's', 'm'].filter(c => s.components[c]).map(c => tx({ v: '声', s: '姿', m: '材' }[c], c.toUpperCase())).join(tx('·', ', '));
 const spellFullText = s => [t(s.materials) && `${tx('材料：', 'Material: ')}${t(s.materials)}`, t(s.description), t(s.higherLevels)].filter(Boolean).join('\n');
 
 // Key points for the list view's one-line details: attack / save (as variables, so they follow the sheet),
