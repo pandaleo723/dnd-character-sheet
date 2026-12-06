@@ -6,7 +6,7 @@
 // - src: where the spell comes from ("种族特性", "起源特性", an item...), shown before the remark as "src || remark"
 //   like the Chinese template; typing "x || ..." in the remark sets it.
 // - brk: starts on a new page (blank rows fill the rest of the page before it, so it stays put when spells are added above).
-// - m: marker ticked. snap: the data text, kept for spells outside SRD 5.2 so other devices without data.js can show them.
+// - m: marker ticked: true, or a colour "#rrggbb" picked by holding the dot (DOT_COLORS). snap: the data text, kept for spells outside SRD 5.2 so other devices without data.js can show them.
 // null = a blank row. "Unlink" keeps the text and stops following the data.
 // Rows flow page to page like text: a row that no longer fits moves to the next page, pages are added as needed.
 // extraPages = empty pages the user added after those.
@@ -112,7 +112,8 @@ const spellMoveBtn = i => {
   return b;
 };
 const spellDot = (sp, i) => {
-  const d = mk('input', { type: 'checkbox', className: 'circ dot', checked: !!sp?.m });
+  const d = mk('input', { type: 'checkbox', className: 'circ dot', checked: !!sp?.m, title: tx('点击：标记 / 长按：选颜色', 'Click: mark / hold: pick colour') });
+  if (typeof sp?.m === 'string') d.style.setProperty('--dot', sp.m);
   d.setAttribute('aria-label', `Spell ${i + 1} marker`);
   return d;
 };
@@ -238,6 +239,34 @@ function realize(row) {
   }
   return k;
 }
+
+// Holding a spell's dot opens a colour menu; the click that ends the hold doesn't toggle it.
+const DOT_COLORS = [['#c01c28', '红', 'Red'], ['#e66100', '橙', 'Orange'], ['#26a269', '绿', 'Green'], ['#1a5fb4', '蓝', 'Blue'], ['#813d9c', '紫', 'Purple']];
+let dotHold = null, dotHeld = false;
+document.addEventListener('pointerdown', e => {
+  const dot = e.target.closest?.('.spells .dot');
+  if (!dot || e.button !== 0) return;
+  dotHeld = false;
+  dotHold = setTimeout(() => {
+    dotHeld = true;
+    const row = dot.closest('[data-i]');
+    const set = m => () => {
+      realize(row);
+      const arr = spellArr(), i = +row.dataset.i;
+      while (arr.length <= i) arr.push(null);
+      const sp = arr[i] ||= { f: {} };
+      if (m) sp.m = m; else delete sp.m;
+      if (!sp.id && !sp.m && !sp.src && !Object.keys(sp.f).length) arr[i] = null;
+      trimArr(arr);
+      renderSpells();
+    };
+    menuPop(dot, [[tx('● 黑（默认）', '● Black (default)'), set(true)],
+      ...DOT_COLORS.map(([c, zh, en]) => [`● ${tx(zh, en)}`, set(c)]), [tx('○ 取消标记', '○ Clear'), set(null)]]);
+    popEl.querySelectorAll('button').forEach((b, k) => { if (k && k <= DOT_COLORS.length) b.style.color = DOT_COLORS[k - 1][0]; });
+  }, 500);
+});
+for (const t of ['pointerup', 'pointercancel', 'pointerleave']) document.addEventListener(t, () => clearTimeout(dotHold), true);
+document.addEventListener('click', e => { if (dotHeld && e.target.closest?.('.spells .dot')) { e.preventDefault(); dotHeld = false; } }, true);
 
 document.addEventListener('change', e => {
   const tgt = e.target, row = tgt.closest?.('.spells [data-i]');
@@ -450,7 +479,7 @@ function getSpellState() {
     const o = {};
     if (sp.id) o.id = sp.id;
     if (Object.keys(sp.f).length) o.f = { ...sp.f };
-    if (sp.m) o.m = true;
+    if (sp.m) o.m = sp.m;
     if (sp.src) o.src = sp.src;
     if (sp.brk) o.brk = true;
     const s = SPELL_BY_ID.get(sp.id);
@@ -470,7 +499,7 @@ function setSpellState(d = {}) {
     const o = { f: {} };
     for (const k of SPELL_KEYS) if (str(sp.f?.[k]) && sp.f[k] !== '') o.f[k] = sp.f[k];
     if (str(sp.id)) o.id = sp.id;
-    if (sp.m === true) o.m = true;
+    if (sp.m === true || /^#[0-9a-f]{6}$/i.test(sp.m)) o.m = sp.m;
     if (str(sp.src) && sp.src.trim()) o.src = sp.src.trim();
     if (sp.brk === true) o.brk = true;
     if (o.id && sp.snap && typeof sp.snap === 'object') {

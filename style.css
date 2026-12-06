@@ -28,7 +28,7 @@ textarea { resize: none; display: block; height: 100%; font-size: 9.5pt; line-he
   appearance: none; -webkit-appearance: none; width: 3.6mm; height: 3.6mm; margin: 0 .7mm;
   border: 1px solid var(--ink); border-radius: 50%; cursor: pointer; flex: none;
 }
-.circ:checked { background: var(--ink); }
+.circ:checked { background: var(--dot, var(--ink)); }
 
 /* section box */
 .box { border: var(--line) solid var(--ink); display: flex; flex-direction: column; min-height: 0; }
@@ -206,7 +206,7 @@ table { border-collapse: collapse; width: 100%; }
 .card .nm { color: #fff; font-size: 9pt; }
 .card .nm:focus { background: #555; }
 .card .dot { border-color: #fff; }
-.card .dot:checked { background: #fff; }
+.card .dot:checked { background: var(--dot, #fff); }
 .card .pr { display: flex; align-items: baseline; gap: 1mm; margin: 0 1.5mm; height: 5mm; border-bottom: 1px solid #999; }
 .card .pr span { font-size: 5.5pt; font-weight: bold; color: var(--lab); text-transform: uppercase; white-space: nowrap; }
 .card .pr input { font-size: 9.5pt; }
