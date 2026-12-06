@@ -3,7 +3,8 @@
 //   bonuses: { "Nature": [{ n: 'Magician', op: '+'|'='|'>='|'<=', v: '{max(1, wis_mod)}' }] } (save/skill bonus rows, vars.js; optional),
 //   features: ['jack of all trades|bard|xphb', ...] (active feature ids, features.js; optional),
 //   layout: 'classic' | 'alt', view: 'list' | 'cards', extraPages, spells: { list: [...], cards: [...] },
-//   image: 'data:image/webp;base64,...' (character design picture on page 2; optional) }
+//   image: 'data:image/webp;base64,...' (character design picture on page 2; optional),
+//   imageView: { z, x, y } (its zoom and offset in % of the box, set with "Adjust"; optional) }
 // - Text fields store their raw text (formulas like "DC {spell_save_dc}" stay as typed), checkboxes store booleans.
 // - Computed fields (proficiency bonus, modifiers, spell stats) are left out while on auto.
 // - Labels used twice (e.g. "Race" on pages 1 and 2) get "#2" on the second one.
@@ -36,7 +37,7 @@ function getCharacter() {
     else if (!isAuto(el) && rawOf(el) !== '') fields[key] = rawOf(el);
   }
   for (const [key, btn] of profButtons()) if (btn.dataset.p !== '0') fields[key] = +btn.dataset.p;
-  return { app: CHAR_APP, version: CHAR_VERSION, savedAt: new Date().toISOString(), fields, bonuses: getBonuses(), features: getFeatures(), ...getSpellState(), ...(artImage && { image: artImage }) };
+  return { app: CHAR_APP, version: CHAR_VERSION, savedAt: new Date().toISOString(), fields, bonuses: getBonuses(), features: getFeatures(), ...getSpellState(), ...(artImage && { image: artImage }), ...(artImage && (artView.z !== 1 || artView.x || artView.y) ? { imageView: artView } : {}) };
 }
 
 // Version 1 kept each spell row/card as separate fields: "Spell list 3 name", "Spell card 2 description", ...
@@ -86,7 +87,9 @@ function setCharacter(data) {
   }
   setBonuses({ ...oldBonuses, ...data.bonuses });
   setFeatures(data.features);
-  setArt(typeof data.image === 'string' && data.image.startsWith('data:image/') ? data.image : '');
+  const v = data.imageView, num = n => typeof n === 'number' && isFinite(n);
+  setArt(typeof data.image === 'string' && data.image.startsWith('data:image/') ? data.image : '',
+    v && num(v.z) && num(v.x) && num(v.y) ? { z: Math.min(Math.max(v.z, 1), ART_ZOOM), x: v.x, y: v.y } : undefined);
   update();
   return Object.keys(f).filter(k => !used.has(k)).length;
 }
@@ -115,18 +118,59 @@ async function importCharacter(file) {
 // as a data URL, shrunk to at most ART_MAX px on the long side so saves and exports stay small.
 const ART_MAX = 1600;
 const artBox = document.querySelector('.art'), artImg = artBox.querySelector('img'), artInput = document.getElementById('art-file');
-let artImage = '';
-function setArt(url) {
+const ART_ZOOM = 4; // max zoom in Adjust
+let artImage = '', artView = { z: 1, x: 0, y: 0 };
+// The picture is fitted whole into the box (no crop), then moved/zoomed by artView; the box crops what spills out.
+const showView = img => { img.style.transform = `translate(${artView.x}%, ${artView.y}%) scale(${artView.z})`; };
+function setArt(url, view = { z: 1, x: 0, y: 0 }) {
   artImage = url;
+  artView = view;
+  showView(artImg);
   artImg.hidden = !url;
   if (url) artImg.src = url; else artImg.removeAttribute('src');
   artBox.classList.toggle('has-img', !!url);
 }
 artBox.addEventListener('click', () => {
   if (!artImage) return artInput.click();
-  menuPop(artBox, [[tx('🖼 更换图片…', '🖼 Replace picture…'), () => artInput.click()],
+  menuPop(artBox, [[tx('🔍 调整位置和缩放', '🔍 Adjust position and zoom'), openArtAdjust],
+    [tx('🖼 更换图片…', '🖼 Replace picture…'), () => artInput.click()],
     [tx('🗑 移除图片', '🗑 Remove picture'), () => { setArt(''); scheduleSave(); }, { danger: true }]]);
 });
+// Adjust popup: a copy of the box (same shape) to drag the picture in; slider or mouse wheel zooms.
+function openArtAdjust() {
+  const w = 200, h = Math.round(w * artBox.clientHeight / artBox.clientWidth);
+  const img = Object.assign(document.createElement('img'), { src: artImage, alt: '', draggable: false });
+  const frame = Object.assign(document.createElement('div'), { className: 'art-frame' });
+  frame.style.cssText = `width:${w}px;height:${h}px`;
+  frame.append(img);
+  const zoom = Object.assign(document.createElement('input'), { type: 'range', min: 1, max: ART_ZOOM, step: 0.05, value: artView.z });
+  zoom.setAttribute('aria-label', tx('缩放', 'Zoom'));
+  const apply = () => { showView(img); showView(artImg); scheduleSave(); };
+  zoom.addEventListener('input', () => { artView.z = +zoom.value; apply(); });
+  frame.addEventListener('wheel', e => {
+    e.preventDefault();
+    artView.z = Math.min(Math.max(artView.z * (e.deltaY < 0 ? 1.1 : 1 / 1.1), 1), ART_ZOOM);
+    zoom.value = artView.z; apply();
+  }, { passive: false });
+  frame.addEventListener('pointerdown', e => {
+    frame.setPointerCapture(e.pointerId);
+    let px = e.clientX, py = e.clientY;
+    const move = m => { artView.x += (m.clientX - px) / w * 100; artView.y += (m.clientY - py) / h * 100; px = m.clientX; py = m.clientY; apply(); };
+    frame.addEventListener('pointermove', move);
+    frame.addEventListener('pointerup', () => frame.removeEventListener('pointermove', move), { once: true });
+  });
+  const reset = popButton(tx('重置', 'Reset'), () => { artView = { z: 1, x: 0, y: 0 }; apply(); });
+  const row = Object.assign(document.createElement('div'), { className: 'yn' });
+  row.append(reset, popButton(tx('完成', 'Done'), () => {}));
+  showView(img);
+  const pop = showPop(artBox, frame, zoom, row), r = artBox.getBoundingClientRect();
+  pop.classList.add('art-pop');
+  // beside the box, so the sheet shows the result while adjusting
+  pop.style.left = `${Math.min(r.right + 8, innerWidth - pop.offsetWidth - 8)}px`;
+  pop.style.top = `${Math.max(8, Math.min(r.top, innerHeight - pop.offsetHeight - 8))}px`;
+  zoom.focus({ preventScroll: true });
+}
+
 artInput.addEventListener('change', async () => {
   const file = artInput.files[0];
   artInput.value = '';
