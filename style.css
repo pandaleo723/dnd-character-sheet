@@ -160,6 +160,11 @@ table { border-collapse: collapse; width: 100%; }
   grid-area: art; border: 1px dashed #bbb; display: flex; justify-content: center; padding-top: 1mm;
   font-size: 7pt; font-weight: bold; color: var(--lab); text-transform: uppercase;
 }
+.art { position: relative; cursor: pointer; }
+.art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.art.has-img { border-color: transparent; }
+.art.has-img > span { visibility: hidden; }
+@media print { .art { cursor: auto; } }
 .p2 .bgp textarea { padding: 1mm 2mm; }
 .p2 .magic { display: grid; grid-template-columns: 34fr 64fr; gap: 3mm; }
 .cast { display: flex; flex-direction: column; gap: 1.5mm; }
