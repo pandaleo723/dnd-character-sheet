@@ -145,7 +145,15 @@ function openArtAdjust() {
   frame.append(img);
   const zoom = Object.assign(document.createElement('input'), { type: 'range', min: 1, max: ART_ZOOM, step: 0.05, value: artView.z });
   zoom.setAttribute('aria-label', tx('缩放', 'Zoom'));
-  const apply = () => { showView(img); showView(artImg); scheduleSave(); };
+  // Share of the box the fitted picture covers on each axis (one of them is 1).
+  const ar = artImg.naturalWidth / artImg.naturalHeight / (artBox.clientWidth / artBox.clientHeight);
+  const fw = Math.min(1, ar), fh = Math.min(1, 1 / ar);
+  // Offset limit: a picture larger than the box keeps covering it, a smaller one stays inside. Snaps to centre.
+  const clamp = (v, f) => { const lim = Math.abs(artView.z * f - 1) / 2 * 100, c = Math.min(Math.max(v, -lim), lim); return Math.abs(c) < 2 ? 0 : c; };
+  const apply = () => {
+    artView.x = clamp(artView.x, fw); artView.y = clamp(artView.y, fh);
+    showView(img); showView(artImg); scheduleSave();
+  };
   zoom.addEventListener('input', () => { artView.z = +zoom.value; apply(); });
   frame.addEventListener('wheel', e => {
     e.preventDefault();
@@ -154,12 +162,13 @@ function openArtAdjust() {
   }, { passive: false });
   frame.addEventListener('pointerdown', e => {
     frame.setPointerCapture(e.pointerId);
-    let px = e.clientX, py = e.clientY;
-    const move = m => { artView.x += (m.clientX - px) / w * 100; artView.y += (m.clientY - py) / h * 100; px = m.clientX; py = m.clientY; apply(); };
+    const px = e.clientX, py = e.clientY, x0 = artView.x, y0 = artView.y; // from the drag start, so snapping can't trap small moves
+    const move = m => { artView.x = x0 + (m.clientX - px) / w * 100; artView.y = y0 + (m.clientY - py) / h * 100; apply(); };
     frame.addEventListener('pointermove', move);
     frame.addEventListener('pointerup', () => frame.removeEventListener('pointermove', move), { once: true });
   });
-  const reset = popButton(tx('重置', 'Reset'), () => { artView = { z: 1, x: 0, y: 0 }; apply(); });
+  const reset = Object.assign(document.createElement('button'), { type: 'button', textContent: tx('重置', 'Reset') }); // keeps the popup open
+  reset.addEventListener('click', () => { artView = { z: 1, x: 0, y: 0 }; zoom.value = 1; apply(); });
   const row = Object.assign(document.createElement('div'), { className: 'yn' });
   row.append(reset, popButton(tx('完成', 'Done'), () => {}));
   showView(img);
