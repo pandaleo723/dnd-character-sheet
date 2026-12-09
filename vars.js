@@ -129,7 +129,7 @@ const showField = el => {
   el.classList.toggle('tpl-err', !!err);
   const bonus = scoreBonus(VAR_OF.get(el));
   el.classList.toggle('has-bonus', !!bonus);
-  const badge = el.parentElement.querySelector(':scope > .sbonus');
+  const badge = el.parentElement?.querySelector(':scope > .sbonus');
   if (badge) badge.textContent = bonus ? signed(bonus) : '';
   if (err) el.title = err;
   else if (el.dataset.err) el.removeAttribute('title');
