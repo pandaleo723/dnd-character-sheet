@@ -27,6 +27,7 @@ textarea { resize: none; display: block; height: 100%; font-size: 9.5pt; line-he
 .circ {
   appearance: none; -webkit-appearance: none; width: 3.6mm; height: 3.6mm; margin: 0 .7mm;
   border: 1px solid var(--ink); border-radius: 50%; cursor: pointer; flex: none;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; /* ticks print without "Background graphics" */
 }
 .circ:checked { background: var(--dot, var(--ink)); }
 
@@ -183,7 +184,7 @@ table { border-collapse: collapse; width: 100%; }
 .slot-lv { display: flex; flex-direction: column; justify-content: center; }
 .slot-lv .t { display: flex; align-items: baseline; gap: 1mm; font-size: 7pt; }
 .slot-lv .t input { width: 9mm; border-bottom: 1px solid var(--ink); text-align: center; padding: 0; }
-.slot-lv .c { padding-left: 1.5mm; display: flex; }
+.slot-lv .c { padding-left: 1.5mm; display: flex; margin-top: 1mm; }
 
 .inv .coins { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2mm; padding: 1.5mm 3mm 2.5mm; text-align: center; }
 .inv .coins input { border: var(--line) solid var(--ink); height: 8mm; text-align: center; font-size: 12pt; padding: 0; margin-top: .5mm; }
@@ -219,6 +220,8 @@ table { border-collapse: collapse; width: 100%; }
 .card .pr span { font-size: 5.5pt; font-weight: bold; color: var(--lab); text-transform: uppercase; white-space: nowrap; }
 .card .pr input { font-size: 9.5pt; }
 .card textarea { flex: 1; min-height: 0; font-size: 8.5pt; padding: 1mm 1.5mm; scrollbar-width: thin; }
+.card textarea::placeholder { color: #bbb; font-size: 7.5pt; }
+@media print { .card textarea::placeholder { color: transparent; } }
 
 /* spell list (pages 2 & 3, drawn by spells.js). Rows fill the page; spells.js moves rows that don't fit to the next page. */
 .spells.list { flex: 1; display: flex; flex-direction: column; padding: 0 2mm 2mm; min-height: 0; }
@@ -252,7 +255,13 @@ table { border-collapse: collapse; width: 100%; }
 .sp:hover > .sp-menu, .sp:focus-within > .sp-menu { display: block; }
 .sp:not(.head):hover > .c, .sp:not(.head):hover > .note { background: #fffbea; }
 .card { position: relative; }
-.card .sp-menu { width: 3.6mm; height: 4.5mm; font-size: 8pt; border-color: #fff; }
+/* cards: float over the header's right end so the name never moves */
+.card .ch { position: relative; }
+.card .sp-menu { position: absolute; top: 50%; transform: translateY(-50%); width: 3.6mm; height: 4.5mm; font-size: 8pt; z-index: 2;
+  background: #333; color: #fff; border-color: #999; }
+.card .sp-menu:hover { background: #666; }
+.card .sp-menu:not(.sp-move) { right: 5mm; }
+.card .sp-move { right: 9mm; }
 .card:hover .sp-menu, .card:focus-within .sp-menu { display: block; }
 /* linked to spell data: blue name on screen */
 .sp.linked [data-k="name"] { color: #1a5fb4; }

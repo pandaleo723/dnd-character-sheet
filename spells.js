@@ -136,7 +136,8 @@ function spellCard(sp, i) {
       spellCell('input', 'nm', 'name', v.name, i), spellMoveBtn(i), spellMenuBtn(i), spellDot(sp, i)),
     pr('time', 'Casting time'), pr('range', 'Range'), pr('comp', 'Components'),
     // remark and details share the card's text area: first line = remark
-    spellCell('textarea', '', 'desc', v.remark || v.src ? `${withSrc(v.src, v.remark)}\n${v.details}` : v.details, i));
+    Object.assign(spellCell('textarea', '', 'desc', v.remark || v.src ? `${withSrc(v.src, v.remark)}\n${v.details}` : v.details, i),
+      { placeholder: tx('第一行 = 备注（例如 专注·1分钟）\n之后 = 法术说明', 'Line 1 = remark (e.g. Concentration · 1 min)\nNext lines = description') }));
   card.dataset.i = i;
   return card;
 }
@@ -307,6 +308,7 @@ function moveSpell(from, to) {
 function sortSpells() {
   const kind = spellKind(), lvOf = sp => toNum(spellValues(sp, kind).level) ?? 99;
   spellState[kind] = spellArr().filter(Boolean).sort((x, y) => lvOf(x) - lvOf(y));
+  spellState[kind].forEach(sp => delete sp.brk); // old page breaks would land mid-list after sorting
   renderSpells();
 }
 
@@ -394,7 +396,7 @@ function openSpellPicker(i) {
   const items = [...DATA.spells].sort((a, b) => a.level - b.level || byName(a, b));
   if (!items.length) return noData();
   const nameOf = sp => SPELL_BY_ID.get(sp?.id)?.name.zh;
-  const detected = currentClass && R20U.SPELL_CLASSES.includes(currentClass.en) ? [currentClass.en] : [];
+  const cls = currentClass(), detected = cls && R20U.SPELL_CLASSES.includes(cls.en) ? [cls.en] : [];
   const view = R20U.spellView;
   R20U.openPicker({
     ...pickerBase(),

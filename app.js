@@ -40,23 +40,31 @@ function update() {
   const pb = shown('Proficiency bonus') ?? 2;
   for (const ab of ABILITIES) {
     const mod = shown(`${ab} modifier`);
-    if (mod === null) continue; // leave this ability's fields alone until it has a modifier
     field(`${ab} score`).closest('.ab').querySelectorAll('.line').forEach(line => {
-      const input = line.querySelector('input'), { total, err, has } = lineTotal(line, mod, pb); // bonus rows + features (vars.js)
+      const input = line.querySelector('input');
+      if (mod === null) { input.value = ''; input.classList.remove('has-bonus', 'tpl-err'); input.title = ''; return; } // no score: blank
+      const { total, err, has } = lineTotal(line, mod, pb); // bonus rows + features (vars.js)
       input.value = signed(total);
       input.classList.toggle('has-bonus', has);
       input.classList.toggle('tpl-err', !!err);
       input.title = err;
-      if (line.querySelector('input').getAttribute('aria-label') === 'Perception') {
-        field('Passive perception').value = 10 + total;
-      }
     });
   }
-  const dex = shown('Dexterity modifier');
-  if (dex !== null) field('Initiative').value = signed(dex);
+  // Initiative and passive perception are formulas too (vars.js); show them again now the skill totals are set.
+  for (const el of [field('Initiative'), field('Passive perception')]) if (el.dataset.raw !== undefined || isAuto(el)) showField(el);
+  // Long names and big numbers shrink to fit their banner / diamond (shrink() from spells.js).
+  document.querySelectorAll('.namebanner .hex input, .dia input').forEach(el => shrink(el, 11));
 }
 
 document.addEventListener('input', e => { if (e.target.closest?.('.page')) update(); });
+document.getElementById('print-btn').addEventListener('click', () => print());
+
+// Fields on both page 1 and page 2: typing in one copies it to the other (character.js syncs them on load).
+const SHARED_LABELS = ['Character name', "Player's name", 'Race'];
+document.addEventListener('input', e => {
+  const label = e.target.getAttribute?.('aria-label');
+  if (SHARED_LABELS.includes(label)) document.querySelectorAll(`.page [aria-label="${label}"]`).forEach(o => { if (o !== e.target) setRaw(o, e.target.value); });
+});
 
 // ---------- pickers (UI: vendor/picker.js + views from the Roll20 Utils extension) ----------
 const DATA = window.SHEET_DATA || { spells: [], feats: [], backgrounds: [], species: [] };
@@ -77,27 +85,31 @@ langSelect.addEventListener('change', () => savePref('lang', langSelect.value));
 
 // Settings panel: the triangle hides/shows it; remembered in this browser.
 const voToggle = document.querySelector('.vo-toggle');
-const setPanel = open => {
+const setPanel = (open, save = true) => {
   voToggle.closest('.view-opt').classList.toggle('collapsed', !open);
   voToggle.setAttribute('aria-expanded', open);
   voToggle.textContent = open ? '▶' : '◀';
-  try { localStorage.setItem('sheet.panel', open ? '1' : '0'); } catch { /* ignore */ }
+  if (save) try { localStorage.setItem('sheet.panel', open ? '1' : '0'); } catch { /* ignore */ }
 };
-let panelOpen = true;
-try { panelOpen = localStorage.getItem('sheet.panel') !== '0'; } catch { /* storage blocked */ }
-setPanel(panelOpen);
+// Until toggled once, the panel starts closed on screens too narrow for it beside the sheet.
+let panelOpen = innerWidth >= 1360;
+try { const p = localStorage.getItem('sheet.panel'); if (p !== null) panelOpen = p !== '0'; } catch { /* storage blocked */ }
+setPanel(panelOpen, false);
 voToggle.addEventListener('click', () => setPanel(voToggle.getAttribute('aria-expanded') !== 'true'));
 
 // Sheet zoom (browser zoom would scale the settings panel too); remembered in this browser.
 const zoomReset = document.getElementById('zoom-reset');
 let sheetZoom = 1;
-const setZoom = z => {
-  sheetZoom = Math.min(2, Math.max(0.5, Math.round(z * 10) / 10));
+const setZoom = (z, save = true) => {
+  sheetZoom = Math.min(2, Math.max(0.4, Math.round(z * 10) / 10));
   document.documentElement.style.setProperty('--sheet-zoom', sheetZoom);
   zoomReset.textContent = `${Math.round(sheetZoom * 100)}%`;
-  try { localStorage.setItem('sheet.zoom', sheetZoom); } catch { /* ignore */ }
+  if (save) try { localStorage.setItem('sheet.zoom', sheetZoom); } catch { /* ignore */ }
 };
-try { setZoom(+localStorage.getItem('sheet.zoom') || 1); } catch { setZoom(1); }
+// Until zoomed once, narrow screens (phones, small tablets) start with the A4 page (210mm ≈ 794px) fitted to the width.
+let savedZoom = null;
+try { savedZoom = +localStorage.getItem('sheet.zoom') || null; } catch { /* storage blocked */ }
+setZoom(savedZoom ?? (innerWidth < 840 ? Math.floor((innerWidth - 16) / 794 * 10) / 10 : 1), false);
 document.getElementById('zoom-out').addEventListener('click', () => setZoom(sheetZoom - 0.1));
 document.getElementById('zoom-in').addEventListener('click', () => setZoom(sheetZoom + 0.1));
 zoomReset.addEventListener('click', () => setZoom(1));
@@ -126,11 +138,12 @@ const pickerBase = () => ({ lang: prefs.lang, showAltName: prefs.showAlt, onAltT
 
 // ----- class -----
 const CLASSES = (window.SHEET_CLASSES || []).map(c => ({ ...c, id: c.key, name: { zh: c.zh, en: c.en } }));
-let currentClass = null;
+// The class named in the Class field (so it survives reloads and switching characters), or undefined.
+const currentClass = () => CLASSES.find(c => c.name.zh === nameIn(field('Class').value, CLASSES));
 
 // Hit dice and spell slot totals depend on class + level.
 function applyClassLevel() {
-  const c = currentClass, level = toNum(field('Level').value);
+  const c = currentClass(), level = toNum(field('Level').value);
   if (!c || !(level >= 1 && level <= 20)) return;
   field('Hit dice').value = `${level}d${c.hd}`;
   const row = c.slots[level - 1] || [];
@@ -139,7 +152,6 @@ function applyClassLevel() {
 field('Level').addEventListener('input', applyClassLevel);
 
 function applyClass(c) {
-  currentClass = c;
   field('Class').value = named(c.name);
   // Short English names (Wis) are what the spellcasting-ability parser reads in English.
   field('Spellcasting ability').value = c.sa ? named({ zh: c.sa.zh, en: c.sa.en }) : '';
