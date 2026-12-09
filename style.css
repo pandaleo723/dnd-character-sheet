@@ -27,6 +27,7 @@ textarea { resize: none; display: block; height: 100%; font-size: 9.5pt; line-he
 .circ {
   appearance: none; -webkit-appearance: none; width: 3.6mm; height: 3.6mm; margin: 0 .7mm;
   border: 1px solid var(--ink); border-radius: 50%; cursor: pointer; flex: none;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; /* ticks print without "Background graphics" */
 }
 .circ:checked { background: var(--dot, var(--ink)); }
 
