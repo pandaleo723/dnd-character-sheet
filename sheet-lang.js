@@ -34,9 +34,28 @@ const sheetLabels = [];
   }
 }
 
+// Screen-only controls (settings panel, page buttons, tooltips): English in the HTML, Chinese here.
+const UI_ZH = {
+  'New': '新建', 'Duplicate': '复制', 'Delete': '删除', 'Layout': '版式', 'Classic': '经典', 'Alternative': '另一种',
+  'Spell list': '法术列表', 'Spell cards': '法术卡', 'Convert spells when switching': '切换时转换法术', 'Zoom': '缩放', 'Language': '语言',
+  'Print / PDF': '打印 / PDF', 'Export JSON': '导出 JSON', 'Import JSON': '导入 JSON', '+ Add spell page': '+ 添加法术页', '✕ Remove page': '✕ 删除此页',
+  'Hide / show settings': '隐藏 / 显示设置', 'Settings': '设置', 'Variables': '变量', 'Features': '特性',
+  'Saved in this browser (autosave)': '保存在此浏览器（自动保存）', 'Sort by level and copy the spells into the other view': '按环阶排序，并把法术复制到另一视图',
+  'Zoom out sheet': '缩小', 'Back to 100%': '恢复 100%', 'Zoom in sheet': '放大',
+  'Click: proficient / none': '点击：熟练 / 无', 'Click: proficient / expertise / none': '点击：熟练 / 专精 / 无',
+};
+const uiTexts = [], uiTitles = [];
+for (const root of document.querySelectorAll('.view-opt, #page-tools')) {
+  const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let n; (n = walk.nextNode());) { const en = n.nodeValue.trim(); if (UI_ZH[en]) uiTexts.push([n, en, n.nodeValue]); }
+}
+for (const el of document.querySelectorAll('.view-opt [title], #page-tools [title], .page .pf[title]')) if (UI_ZH[el.title]) uiTitles.push([el, el.title]);
+
 // Follows the same Language setting as the pickers (#lang-opt, saved by app.js).
 function setSheetLang(lang) {
   for (const [n, en] of sheetLabels) n.nodeValue = lang === 'zh' ? SHEET_ZH[en] : en;
+  for (const [n, en, orig] of uiTexts) n.nodeValue = lang === 'zh' ? orig.replace(en, UI_ZH[en]) : orig;
+  for (const [el, en] of uiTitles) el.title = lang === 'zh' ? UI_ZH[en] : en;
   document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
 }
 
