@@ -136,7 +136,8 @@ function spellCard(sp, i) {
       spellCell('input', 'nm', 'name', v.name, i), spellMoveBtn(i), spellMenuBtn(i), spellDot(sp, i)),
     pr('time', 'Casting time'), pr('range', 'Range'), pr('comp', 'Components'),
     // remark and details share the card's text area: first line = remark
-    spellCell('textarea', '', 'desc', v.remark || v.src ? `${withSrc(v.src, v.remark)}\n${v.details}` : v.details, i));
+    Object.assign(spellCell('textarea', '', 'desc', v.remark || v.src ? `${withSrc(v.src, v.remark)}\n${v.details}` : v.details, i),
+      { placeholder: tx('第一行 = 备注（例如 专注·1分钟）\n之后 = 法术说明', 'Line 1 = remark (e.g. Concentration · 1 min)\nNext lines = description') }));
   card.dataset.i = i;
   return card;
 }

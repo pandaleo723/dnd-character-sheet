@@ -220,6 +220,8 @@ table { border-collapse: collapse; width: 100%; }
 .card .pr span { font-size: 5.5pt; font-weight: bold; color: var(--lab); text-transform: uppercase; white-space: nowrap; }
 .card .pr input { font-size: 9.5pt; }
 .card textarea { flex: 1; min-height: 0; font-size: 8.5pt; padding: 1mm 1.5mm; scrollbar-width: thin; }
+.card textarea::placeholder { color: #bbb; font-size: 7.5pt; }
+@media print { .card textarea::placeholder { color: transparent; } }
 
 /* spell list (pages 2 & 3, drawn by spells.js). Rows fill the page; spells.js moves rows that don't fit to the next page. */
 .spells.list { flex: 1; display: flex; flex-direction: column; padding: 0 2mm 2mm; min-height: 0; }
