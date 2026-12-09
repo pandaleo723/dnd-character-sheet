@@ -353,6 +353,14 @@ table { border-collapse: collapse; width: 100%; }
 .pkw:focus-within .pk, .pkw:hover .pk { display: block; }
 .pkw:focus-within > input, .pkw:hover > input { padding-right: 4.5mm; }
 @media print { .pk { display: none !important; } }
+.pk2 { right: 5mm; font-weight: bold; }
+.pkw:has(.pk2):focus-within > input, .pkw:has(.pk2):hover > input { padding-right: 9mm; }
+/* background bonus beside an ability score's circle, while the box is hovered / focused (screen only) */
+.sbonus { position: absolute; right: 10.5mm; bottom: 3.5mm; font-size: 8pt; font-weight: bold; color: #1a5fb4; display: none; pointer-events: none; }
+.score:hover .sbonus:not(:empty), .score:focus-within .sbonus:not(:empty) { display: block; }
+@media print { .sbonus { display: none !important; } }
+.bp-row select { font: 8.5pt sans-serif; }
+.bp-row .bg-num { width: 14mm; }
 .view-opt select { font: inherit; }
 .view-opt button { font: inherit; cursor: pointer; }
 .char-row { display: flex; flex-direction: column; gap: 1mm; padding-bottom: 2mm; border-bottom: 1px solid #ddd; }

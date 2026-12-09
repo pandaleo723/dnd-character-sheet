@@ -215,38 +215,78 @@ function applyBackground(b) {
   if (t(b.tools) && !hasName('Tool proficiencies', b.tools)) appendText('Tool proficiencies', t(b.tools));
   if (b.originFeat && !hasName('Feats', b.originFeat.name)) addFeat(b.originFeat);
   update();
-  if (b.abilityScores?.length === 3) openBgAbilityPop(b.abilityScores);
+  if (b.abilityScores?.length === 3) openBgAbilityPop(b.abilityScores, undefined, true);
 }
 
 // Background ability scores (2024): +2 and +1 to two of its three abilities, or +1 to all three.
 // The bonus is kept apart in bgBonus ({ wis: 2, dex: 1 }, saved with the character): the score fields keep the
 // typed base and show base + bonus (renderField in vars.js), so editing a score never loses the bonus.
 let bgBonus = {};
-function openBgAbilityPop(abs) {
+function setBgBonus(b) {
+  bgBonus = b;
+  ABILITIES.forEach(a => setRaw(field(`${a} score`), rawOf(field(`${a} score`)))); // re-render with the new bonus
+  update();
+}
+// "感知 +2 · 敏捷 +1" (Variables tab).
+const bgSummary = () => Object.entries(bgBonus).map(([a, v]) => `${tx(ABIL_ZH[ABBR.indexOf(a)], ABILITIES[ABBR.indexOf(a)].slice(0, 3))} ${signed(v)}`).join(' · ');
+// The three abilities of the background in the Background field; all six for a typed-in / homebrew one.
+const bgAbilities = () => DATA.backgrounds.find(b => b.name.zh === nameIn(field('Background').value, DATA.backgrounds))?.abilityScores ?? ABBR;
+
+// Popup after picking a background and from the ± button: the 2024 rule (+2/+1 or +1/+1/+1) for a known
+// background; free 0-2 per ability for all six otherwise (any value: Variables tab editor, openBgEditPop).
+// fresh: just picked a background, so start from its default (+2, +1) instead of the current bonus.
+function openBgAbilityPop(abs = bgAbilities(), anchor = field('Background'), fresh = false) {
+  if (!fresh && Object.keys(bgBonus).some(a => !abs.includes(a))) abs = ABBR; // bonus set elsewhere: show everything
+  const rule = abs.length === 3, has = !fresh && Object.keys(bgBonus).length;
   const sel = {}, rows = abs.map((a, k) => {
     const i = ABBR.indexOf(a), s = mk('select');
     for (const v of [0, 1, 2]) s.append(mk('option', { value: v, textContent: v ? `+${v}` : '—' }));
-    s.value = Object.keys(bgBonus).length ? bgBonus[a] || 0 : k === 0 ? 2 : k === 1 ? 1 : 0;
+    if (has && ![0, 1, 2].includes(bgBonus[a] ?? 0)) s.append(mk('option', { value: bgBonus[a], textContent: signed(bgBonus[a]) }));
+    s.value = has ? bgBonus[a] || 0 : rule && k < 2 ? 2 - k : 0;
     s.addEventListener('change', check);
     sel[a] = s;
     return mk('label', { className: 'bga' }, mk('span', { textContent: tx(ABIL_ZH[i], ABILITIES[i]) }),
       mk('small', { textContent: rawOf(field(`${ABILITIES[i]} score`)) || '—' }), s);
   });
   const ok = popButton(tx('加上', 'Add'), apply, { danger: true });
-  const row = mk('div', { className: 'yn' }, popButton(tx('跳过', 'Skip'), () => {}), ok);
-  const note = mk('p', { className: 'q', textContent: tx('背景属性加值：一项 +2 一项 +1，或三项各 +1。另外记录，修改属性值后仍会加上（替换上次的加值）。',
-    'Background ability scores: +2 and +1, or +1 to all three. Kept apart, so it stays added when you change a score (replaces the previous bonus).') });
+  const row = mk('div', { className: 'yn' }, popButton(tx('清除', 'Clear'), () => setBgBonus({})), popButton(tx('跳过', 'Skip'), () => {}), ok);
+  const note = mk('p', { className: 'q', textContent: (rule
+    ? tx('背景属性加值：一项 +2 一项 +1，或三项各 +1。', 'Background ability scores: +2 and +1, or +1 to all three. ')
+    : tx('背景属性加值：', 'Background ability scores: '))
+    + tx('另外记录，修改属性值后仍会加上。', 'Kept apart, so it stays added when you change a score.') });
   function check() {
     const v = abs.map(a => +sel[a].value).sort().join('');
-    ok.disabled = v !== '012' && v !== '111';
+    ok.disabled = rule && v !== '012' && v !== '111';
   }
-  function apply() {
-    bgBonus = Object.fromEntries(abs.map(a => [a, +sel[a].value]).filter(([, v]) => v));
-    ABILITIES.forEach(a => setRaw(field(`${a} score`), rawOf(field(`${a} score`)))); // re-render with the new bonus
-    update();
-  }
+  function apply() { setBgBonus(Object.fromEntries(abs.map(a => [a, +sel[a].value]).filter(([, v]) => v))); }
   check();
-  showPop(field('Background'), note, ...rows, row).classList.add('bg-pop');
+  showPop(anchor, note, ...rows, row).classList.add('bg-pop');
+}
+
+// Variables tab editor: up to six rows of ability + any whole number (homebrew).
+function openBgEditPop(anchor) {
+  const rows = Object.entries(bgBonus).map(([a, v]) => ({ a, v: String(v) }));
+  const list = mk('div', { className: 'bp-rows' });
+  const add = mk('button', { type: 'button', className: 'bp-add', textContent: tx('+ 加值', '+ Add bonus') });
+  const commit = () => setBgBonus(Object.fromEntries(rows.map(r => [r.a, parseInt(r.v, 10)]).filter(([, v]) => Number.isInteger(v) && v)));
+  const draw = () => {
+    list.replaceChildren(...rows.map((r, i) => {
+      const s = mk('select');
+      ABBR.forEach((a, k) => s.append(mk('option', { value: a, textContent: tx(ABIL_ZH[k], ABILITIES[k]), disabled: rows.some(o => o !== r && o.a === a) })));
+      s.value = r.a;
+      s.addEventListener('change', () => { r.a = s.value; draw(); commit(); });
+      const v = mk('input', { type: 'number', step: 1, value: r.v, className: 'bg-num' });
+      v.setAttribute('aria-label', `${ABILITIES[ABBR.indexOf(r.a)]} background bonus`);
+      v.addEventListener('input', () => { r.v = v.value; commit(); });
+      const del = mk('button', { type: 'button', className: 'bp-del', textContent: '✕', title: tx('删除', 'Remove') });
+      del.addEventListener('click', () => { rows.splice(i, 1); draw(); commit(); });
+      return mk('div', { className: 'bp-row' }, s, v, del);
+    }));
+    add.hidden = rows.length >= 6;
+  };
+  add.addEventListener('click', () => { rows.push({ a: ABBR.find(a => !rows.some(r => r.a === a)), v: '1' }); draw(); commit(); list.lastChild.querySelector('input').focus(); });
+  draw();
+  showPop(anchor, mk('p', { className: 'q', textContent: tx('背景属性加值（加到属性值上）', 'Background ability bonus (added to the scores)') }), list, add);
 }
 
 function openBackgroundPicker() {
@@ -311,6 +351,13 @@ function addPickButton(input, open, title) {
 addPickButton(field('Class'), openClassPicker, '选择职业 Pick a class');
 document.querySelectorAll('[aria-label="Race"]').forEach(el => addPickButton(el, openSpeciesPicker, '选择种族 Pick a race'));
 addPickButton(field('Background'), openBackgroundPicker, '选择背景 Pick a background');
+{ // ± beside the background's 📖: change the background ability bonus without picking again
+  const b = Object.assign(document.createElement('button'), { type: 'button', className: 'pk pk2', textContent: '±', title: '背景属性加值 Background ability bonus' });
+  b.setAttribute('aria-label', b.title);
+  b.addEventListener('mousedown', e => e.preventDefault());
+  b.addEventListener('click', () => openBgAbilityPop());
+  field('Background').parentElement.append(b);
+}
 
 // List-view spell details: wrap and grow with the text.
 const autoGrow = el => { el.style.height = 'auto'; el.style.height = `${el.scrollHeight}px`; };

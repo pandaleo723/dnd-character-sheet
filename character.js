@@ -88,7 +88,7 @@ function setCharacter(data) {
   }
   setBonuses({ ...oldBonuses, ...data.bonuses });
   setFeatures(data.features);
-  bgBonus = Object.fromEntries(Object.entries(data.bgBonus ?? {}).filter(([a, v]) => ABBR.includes(a) && [1, 2].includes(v)));
+  bgBonus = Object.fromEntries(Object.entries(data.bgBonus ?? {}).filter(([a, v]) => ABBR.includes(a) && Number.isInteger(v) && v && Math.abs(v) <= 20));
   const v = data.imageView, num = n => typeof n === 'number' && isFinite(n);
   setArt(typeof data.image === 'string' && data.image.startsWith('data:image/') ? data.image : '',
     v && num(v.z) && num(v.x) && num(v.y) ? { z: Math.min(Math.max(v.z, 1), ART_ZOOM), x: v.x, y: v.y } : undefined);

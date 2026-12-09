@@ -127,7 +127,10 @@ const showField = el => {
   const { text, err } = renderField(el);
   el.value = text;
   el.classList.toggle('tpl-err', !!err);
-  el.classList.toggle('has-bonus', !!scoreBonus(VAR_OF.get(el)));
+  const bonus = scoreBonus(VAR_OF.get(el));
+  el.classList.toggle('has-bonus', !!bonus);
+  const badge = el.parentElement.querySelector(':scope > .sbonus');
+  if (badge) badge.textContent = bonus ? signed(bonus) : '';
   if (err) el.title = err;
   else if (el.dataset.err) el.removeAttribute('title');
   if (err) el.dataset.err = '1'; else delete el.dataset.err;
@@ -206,16 +209,25 @@ function buildVarTable() {
   table.className = 'vt';
   const head = document.createElement('tr');
   [tx('变量', 'Variable'), tx('名称', 'Field'), tx('数值', 'Value'), tx('公式 / 数值', 'Formula / value'), ''].forEach(h => head.append(Object.assign(document.createElement('th'), { textContent: h })));
-  table.append(head, ...rows.map(r => r.tr));
+  // Background ability bonus (app.js): a row after the ability scores, edited like the save/skill bonus rows.
+  const bgBtn = Object.assign(document.createElement('button'), { type: 'button', className: 'vt-bonus', title: tx('编辑加值', 'Edit bonuses') });
+  bgBtn.addEventListener('click', () => openBgEditPop(bgBtn));
+  const bgTr = document.createElement('tr');
+  bgTr.append(document.createElement('td'), Object.assign(document.createElement('td'), { textContent: tx('背景属性加值', 'Background ability bonus') }),
+    document.createElement('td'), Object.assign(document.createElement('td'), { colSpan: 2 }));
+  bgTr.lastChild.append(bgBtn);
+  const lastAb = rows.findIndex(r => r.name === 'cha_mod');
+  table.append(head, ...rows.slice(0, lastAb + 1).map(r => r.tr), bgTr, ...rows.slice(lastAb + 1).map(r => r.tr));
   const note = Object.assign(document.createElement('p'), { className: 'vt-note',
     textContent: tx('在任何文字栏输入 {变量} 会显示数值，例如 DC {spell_save_dc}。点击变量名可复制。红色 = 公式有误或循环引用。',
       'Type {variable} in any text field to show its value, e.g. DC {spell_save_dc}. Click a variable name to copy it. Red = bad formula or a loop.') });
-  varTable = { rows };
+  varTable = { rows, bgBtn };
   varsPanel.replaceChildren(note, table);
   refreshVarTable();
 }
 function refreshVarTable() {
   if (!varTable || varsPanel.hidden) return;
+  varTable.bgBtn.textContent = bgSummary() || tx('+ 加值', '+ Add bonus');
   for (const r of varTable.rows) {
     const el = varEl(r.name), { text, err } = renderField(el);
     r.val.textContent = err ? '⚠' : text;
@@ -326,6 +338,14 @@ function openBonusPop(line, anchor = line.querySelector('input')) {
   showSum();
   (list.querySelector('.vt-raw') ?? add).focus();
 }
+// Ability score with a background bonus: hovering the ability box shows the typed base in the circle and the
+// bonus beside it (focus shows the base too, via focusin). Screen only.
+document.querySelectorAll('.score').forEach(box => {
+  const input = box.querySelector('.mod');
+  box.append(Object.assign(document.createElement('span'), { className: 'sbonus' }));
+  box.addEventListener('mouseenter', () => { if (scoreBonus(VAR_OF.get(input)) && input !== document.activeElement) input.value = renderRaw(rawOf(input)).text; });
+  box.addEventListener('mouseleave', () => showField(input));
+});
 LINES.forEach(line => {
   const input = line.querySelector('input');
   input.readOnly = true;
