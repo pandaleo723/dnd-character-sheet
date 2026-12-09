@@ -18,7 +18,7 @@ const spellAbilityIndex = () => {
 // name -> { label: sheet field (aria-label), zh, auto: default formula (computed fields), signed: show +N }
 const VARS = {
   level: { label: 'Level', zh: '等级' },
-  prof_bonus: { label: 'Proficiency bonus', zh: '熟练加值', auto: () => '{2 + floor((level - 1) / 4)}', signed: true },
+  prof_bonus: { label: 'Proficiency bonus', zh: '熟练加值', auto: () => '{min(6, max(2, 2 + floor((level - 1) / 4)))}', signed: true },
 };
 ABBR.forEach((a, i) => {
   VARS[`${a}_score`] = { label: `${ABILITIES[i]} score`, zh: `${ABIL_ZH[i]}值` };
@@ -39,6 +39,10 @@ LINES.forEach(line => {
   const label = lineName(line), save = ABILITIES.findIndex(a => label === `${a} saving throw`);
   const name = save >= 0 ? `${ABBR[save]}_save` : label.toLowerCase().replace(/ /g, '_');
   VARS[name] = { label, readonly: true, signed: true, get zh() { return save >= 0 ? `${ABIL_ZH[save]}豁免` : SHEET_ZH[label] ?? label; } };
+});
+Object.assign(VARS, {
+  initiative: { label: 'Initiative', zh: '先攻', auto: () => '{dex_mod}', signed: true },
+  passive_perception: { label: 'Passive perception', zh: '被动察觉', auto: () => '{10 + perception}' },
 });
 
 const varEl = name => field(VARS[name].label);
@@ -97,17 +101,21 @@ function varValue(name, stack) {
 }
 
 // Raw text -> { text, err }. A "{...}" that fails stays visible as typed.
+// After a + or - ("1d8+{dex_mod}", "10 - {x}") the sign is merged: 1d8+2, 1d8-1, 10 - 2, 10 + 1.
 function renderRaw(raw, stack = []) {
-  let err = '';
-  const text = raw.replace(/\{([^{}]*)\}/g, (all, e) => {
-    try {
-      const v = evalExpr(e, stack);
-      if (v === null) return '';
-      if (VARS[e.trim()]?.signed) return signed(v); // "{spell_attack}" -> "+6", like the field shows it
-      return String(Math.round(v * 100) / 100);
-    } catch (x) { err ||= x.message; return all; }
-  });
-  return { text, err };
+  let err = '', text = '', last = 0;
+  for (const m of raw.matchAll(/\{([^{}]*)\}/g)) {
+    text += raw.slice(last, m.index);
+    last = m.index + m[0].length;
+    let v;
+    try { v = evalExpr(m[1], stack); } catch (x) { err ||= x.message; text += m[0]; continue; }
+    if (v === null) continue;
+    v = Math.round(v * 100) / 100;
+    const op = text.match(/([+-])(\s*)$/);
+    if (op) text = text.slice(0, op.index) + ((op[1] === '+') === (v >= 0) ? '+' : '-') + op[2] + Math.abs(v);
+    else text += VARS[m[1].trim()]?.signed ? signed(v) : String(v); // "{spell_attack}" -> "+6", like the field shows it
+  }
+  return { text: text + raw.slice(last), err };
 }
 
 // Background ability bonus (bgBonus in app.js) on an ability score variable, e.g. wis_score -> 2.

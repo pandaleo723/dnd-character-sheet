@@ -1,5 +1,5 @@
 // Character state: the whole sheet as one JSON object, for export/import (and later saving/sharing).
-// Shape (version 2): { app: 'dnd-sheet', version: 2, savedAt, fields: { "<aria-label>": value },
+// Shape (version 3): { app: 'dnd-sheet', version: 3, savedAt, fields: { "<aria-label>": value },
 //   bonuses: { "Nature": [{ n: 'Magician', op: '+'|'='|'>='|'<=', v: '{max(1, wis_mod)}' }] } (save/skill bonus rows, vars.js; optional),
 //   features: ['jack of all trades|bard|xphb', ...] (active feature ids, features.js; optional),
 //   layout: 'classic' | 'alt', view: 'list' | 'cards', extraPages, spells: { list: [...], cards: [...] },
@@ -11,10 +11,12 @@
 // - Labels used twice (e.g. "Race" on pages 1 and 2) get "#2" on the second one.
 // - Save/skill proficiency toggles store 0/1/2 under "<name> proficiency".
 // - Spells: see spells.js. Version 1 files (one field per spell row/card) are converted on load.
+// - Version 3: Initiative and Passive perception became formulas; older files stored computed numbers there.
+// - Name, player and race are shared by pages 1 and 2 (SHARED_LABELS, app.js): the first filled one wins on load.
 // Uses field(), setProf(), update() from app.js, rawOf()/setRaw()/VAR_OF/VARS from vars.js, getSpellState()/setSpellState() from spells.js.
 
 const CHAR_APP = 'dnd-sheet';
-const CHAR_VERSION = 2;
+const CHAR_VERSION = 3;
 
 // [key, element] for every sheet field outside the spell areas, in page order.
 function sheetFields() {
@@ -67,10 +69,15 @@ function setCharacter(data) {
   const f = data.fields, used = new Set(), v1 = data.version < 2;
   for (const [key, el] of sheetFields()) {
     const v = f[key];
+    // older versions stored computed numbers; let them compute again
+    const stale = v1 || (data.version < 3 && (key === 'Initiative' || key === 'Passive perception'));
     if (el.type === 'checkbox') el.checked = v === true;
-    // version 1 stored computed numbers; let them compute again
-    else setRaw(el, v1 && isComputed(el) ? '' : typeof v === 'string' || typeof v === 'number' ? String(v) : '');
+    else setRaw(el, stale && isComputed(el) ? '' : typeof v === 'string' || typeof v === 'number' ? String(v) : '');
     if (key in f) used.add(key);
+  }
+  for (const label of SHARED_LABELS) {
+    const els = [...document.querySelectorAll(`.page [aria-label="${label}"]`)], raw = els.map(rawOf).find(Boolean) ?? '';
+    els.forEach(el => setRaw(el, raw));
   }
   for (const [key, btn, name] of profButtons()) {
     const p = [0, 1, 2].includes(f[key]) ? f[key] : 0;

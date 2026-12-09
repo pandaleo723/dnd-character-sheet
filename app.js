@@ -40,23 +40,28 @@ function update() {
   const pb = shown('Proficiency bonus') ?? 2;
   for (const ab of ABILITIES) {
     const mod = shown(`${ab} modifier`);
-    if (mod === null) continue; // leave this ability's fields alone until it has a modifier
     field(`${ab} score`).closest('.ab').querySelectorAll('.line').forEach(line => {
-      const input = line.querySelector('input'), { total, err, has } = lineTotal(line, mod, pb); // bonus rows + features (vars.js)
+      const input = line.querySelector('input');
+      if (mod === null) { input.value = ''; input.classList.remove('has-bonus', 'tpl-err'); input.title = ''; return; } // no score: blank
+      const { total, err, has } = lineTotal(line, mod, pb); // bonus rows + features (vars.js)
       input.value = signed(total);
       input.classList.toggle('has-bonus', has);
       input.classList.toggle('tpl-err', !!err);
       input.title = err;
-      if (line.querySelector('input').getAttribute('aria-label') === 'Perception') {
-        field('Passive perception').value = 10 + total;
-      }
     });
   }
-  const dex = shown('Dexterity modifier');
-  if (dex !== null) field('Initiative').value = signed(dex);
+  // Initiative and passive perception are formulas too (vars.js); show them again now the skill totals are set.
+  for (const el of [field('Initiative'), field('Passive perception')]) if (el.dataset.raw !== undefined || isAuto(el)) showField(el);
 }
 
 document.addEventListener('input', e => { if (e.target.closest?.('.page')) update(); });
+
+// Fields on both page 1 and page 2: typing in one copies it to the other (character.js syncs them on load).
+const SHARED_LABELS = ['Character name', "Player's name", 'Race'];
+document.addEventListener('input', e => {
+  const label = e.target.getAttribute?.('aria-label');
+  if (SHARED_LABELS.includes(label)) document.querySelectorAll(`.page [aria-label="${label}"]`).forEach(o => { if (o !== e.target) setRaw(o, e.target.value); });
+});
 
 // ---------- pickers (UI: vendor/picker.js + views from the Roll20 Utils extension) ----------
 const DATA = window.SHEET_DATA || { spells: [], feats: [], backgrounds: [], species: [] };
@@ -126,11 +131,12 @@ const pickerBase = () => ({ lang: prefs.lang, showAltName: prefs.showAlt, onAltT
 
 // ----- class -----
 const CLASSES = (window.SHEET_CLASSES || []).map(c => ({ ...c, id: c.key, name: { zh: c.zh, en: c.en } }));
-let currentClass = null;
+// The class named in the Class field (so it survives reloads and switching characters), or undefined.
+const currentClass = () => CLASSES.find(c => c.name.zh === nameIn(field('Class').value, CLASSES));
 
 // Hit dice and spell slot totals depend on class + level.
 function applyClassLevel() {
-  const c = currentClass, level = toNum(field('Level').value);
+  const c = currentClass(), level = toNum(field('Level').value);
   if (!c || !(level >= 1 && level <= 20)) return;
   field('Hit dice').value = `${level}d${c.hd}`;
   const row = c.slots[level - 1] || [];
@@ -139,7 +145,6 @@ function applyClassLevel() {
 field('Level').addEventListener('input', applyClassLevel);
 
 function applyClass(c) {
-  currentClass = c;
   field('Class').value = named(c.name);
   // Short English names (Wis) are what the spellcasting-ability parser reads in English.
   field('Spellcasting ability').value = c.sa ? named({ zh: c.sa.zh, en: c.sa.en }) : '';
