@@ -3,7 +3,7 @@
 //   bonuses: { "Nature": [{ n: 'Magician', op: '+'|'='|'>='|'<=', v: '{max(1, wis_mod)}' }] } (save/skill bonus rows, vars.js; optional),
 //   features: ['jack of all trades|bard|xphb', ...] (active feature ids, features.js; optional),
 //   layout: 'classic' | 'alt', view: 'list' | 'cards', extraPages, spells: { list: [...], cards: [...] },
-//   bgBonus: { wis: 2, dex: 1 } (background ability bonus already added to the scores, app.js; optional),
+//   bgBonus: { wis: 2, dex: 1 } (background ability bonus, shown on top of the typed scores, app.js; optional),
 //   image: 'data:image/webp;base64,...' (character design picture on page 2; optional),
 //   imageView: { z, x, y } (its zoom and offset in % of the box, set with "Adjust"; optional) }
 // - Text fields store their raw text (formulas like "DC {spell_save_dc}" stay as typed), checkboxes store booleans.

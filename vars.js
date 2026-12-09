@@ -110,9 +110,14 @@ function renderRaw(raw, stack = []) {
   return { text, err };
 }
 
+// Background ability bonus (bgBonus in app.js) on an ability score variable, e.g. wis_score -> 2.
+const scoreBonus = name => (/^[a-z]{3}_score$/.test(name ?? '') && bgBonus[name.slice(0, 3)]) || 0;
+
 function renderField(el, stack = []) {
   const name = VAR_OF.get(el);
   const r = renderRaw(rawOf(el), name ? [...stack, name] : stack);
+  // Ability scores: the field keeps the typed base; the background bonus is added on top.
+  if (scoreBonus(name) && /^-?\d+$/.test(r.text)) r.text = String(+r.text + scoreBonus(name));
   if (name && VARS[name].signed && /^-?\d+$/.test(r.text)) r.text = signed(+r.text);
   return r;
 }
@@ -122,6 +127,7 @@ const showField = el => {
   const { text, err } = renderField(el);
   el.value = text;
   el.classList.toggle('tpl-err', !!err);
+  el.classList.toggle('has-bonus', !!scoreBonus(VAR_OF.get(el)));
   if (err) el.title = err;
   else if (el.dataset.err) el.removeAttribute('title');
   if (err) el.dataset.err = '1'; else delete el.dataset.err;
@@ -133,7 +139,7 @@ function setRaw(el, raw) {
   if (name && VARS[name].auto) {
     if (raw.trim() === '' || raw === VARS[name].auto()) { el.dataset.auto = '1'; delete el.dataset.raw; }
     else { delete el.dataset.auto; el.dataset.raw = raw; }
-  } else if (raw.includes('{')) el.dataset.raw = raw;
+  } else if (raw.includes('{') || /_score$/.test(name ?? '')) el.dataset.raw = raw; // scores re-render with their bonus
   else delete el.dataset.raw;
   if (el === document.activeElement) el.value = rawOf(el);
   else if (el.dataset.raw !== undefined || isAuto(el)) showField(el);
