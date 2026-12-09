@@ -281,6 +281,9 @@ table { border-collapse: collapse; width: 100%; }
 .pop button.danger { color: #b5121b; }
 .pop button[disabled] { opacity: .35; pointer-events: none; }
 .pop .q { margin: 1mm 2mm 2mm; }
+.pop.bg-pop { max-width: 70mm; }
+.bg-pop .bga { display: grid; grid-template-columns: 1fr auto auto; gap: 2mm; align-items: center; margin: 0 2mm 1.5mm; }
+.bg-pop .bga small { color: #777; }
 .pop .yn { display: flex; justify-content: flex-end; gap: 1.5mm; }
 .pop .yn button { border: 1px solid #999; background: #fff; border-radius: 1mm; padding: .8mm 4mm; }
 .pop .yn button.danger { border-color: #b5121b; }

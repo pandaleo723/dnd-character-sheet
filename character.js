@@ -3,6 +3,7 @@
 //   bonuses: { "Nature": [{ n: 'Magician', op: '+'|'='|'>='|'<=', v: '{max(1, wis_mod)}' }] } (save/skill bonus rows, vars.js; optional),
 //   features: ['jack of all trades|bard|xphb', ...] (active feature ids, features.js; optional),
 //   layout: 'classic' | 'alt', view: 'list' | 'cards', extraPages, spells: { list: [...], cards: [...] },
+//   bgBonus: { wis: 2, dex: 1 } (background ability bonus already added to the scores, app.js; optional),
 //   image: 'data:image/webp;base64,...' (character design picture on page 2; optional),
 //   imageView: { z, x, y } (its zoom and offset in % of the box, set with "Adjust"; optional) }
 // - Text fields store their raw text (formulas like "DC {spell_save_dc}" stay as typed), checkboxes store booleans.
@@ -37,7 +38,7 @@ function getCharacter() {
     else if (!isAuto(el) && rawOf(el) !== '') fields[key] = rawOf(el);
   }
   for (const [key, btn] of profButtons()) if (btn.dataset.p !== '0') fields[key] = +btn.dataset.p;
-  return { app: CHAR_APP, version: CHAR_VERSION, savedAt: new Date().toISOString(), fields, bonuses: getBonuses(), features: getFeatures(), ...getSpellState(), ...(artImage && { image: artImage }), ...(artImage && (artView.z !== 1 || artView.x || artView.y) ? { imageView: artView } : {}) };
+  return { app: CHAR_APP, version: CHAR_VERSION, savedAt: new Date().toISOString(), fields, bonuses: getBonuses(), features: getFeatures(), ...getSpellState(), ...(Object.keys(bgBonus).length && { bgBonus }), ...(artImage && { image: artImage }), ...(artImage && (artView.z !== 1 || artView.x || artView.y) ? { imageView: artView } : {}) };
 }
 
 // Version 1 kept each spell row/card as separate fields: "Spell list 3 name", "Spell card 2 description", ...
@@ -87,6 +88,7 @@ function setCharacter(data) {
   }
   setBonuses({ ...oldBonuses, ...data.bonuses });
   setFeatures(data.features);
+  bgBonus = Object.fromEntries(Object.entries(data.bgBonus ?? {}).filter(([a, v]) => ABBR.includes(a) && [1, 2].includes(v)));
   const v = data.imageView, num = n => typeof n === 'number' && isFinite(n);
   setArt(typeof data.image === 'string' && data.image.startsWith('data:image/') ? data.image : '',
     v && num(v.z) && num(v.x) && num(v.y) ? { z: Math.min(Math.max(v.z, 1), ART_ZOOM), x: v.x, y: v.y } : undefined);

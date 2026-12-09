@@ -215,6 +215,46 @@ function applyBackground(b) {
   if (t(b.tools) && !hasName('Tool proficiencies', b.tools)) appendText('Tool proficiencies', t(b.tools));
   if (b.originFeat && !hasName('Feats', b.originFeat.name)) addFeat(b.originFeat);
   update();
+  if (b.abilityScores?.length === 3) openBgAbilityPop(b.abilityScores);
+}
+
+// Background ability scores (2024): +2 and +1 to two of its three abilities, or +1 to all three.
+// The chosen bonus is added straight to the score fields and kept in bgBonus ({ wis: 2, dex: 1 }, saved with
+// the character) so picking a background again takes the old bonus back off first.
+let bgBonus = {};
+function openBgAbilityPop(abs) {
+  const sel = {}, rows = abs.map((a, k) => {
+    const i = ABBR.indexOf(a), s = mk('select');
+    for (const v of [0, 1, 2]) s.append(mk('option', { value: v, textContent: v ? `+${v}` : '—' }));
+    s.value = k === 0 ? 2 : k === 1 ? 1 : 0;
+    s.addEventListener('change', check);
+    sel[a] = s;
+    return mk('label', { className: 'bga' }, mk('span', { textContent: tx(ABIL_ZH[i], ABILITIES[i]) }),
+      mk('small', { textContent: rawOf(field(`${ABILITIES[i]} score`)) || '—' }), s);
+  });
+  const ok = popButton(tx('加上', 'Add'), apply, { danger: true });
+  const row = mk('div', { className: 'yn' }, popButton(tx('跳过', 'Skip'), () => {}), ok);
+  const note = mk('p', { className: 'q', textContent: tx('背景属性加值：一项 +2 一项 +1，或三项各 +1。会加到现有属性值上。',
+    'Background ability scores: +2 and +1, or +1 to all three. Added to the current scores.')
+    + (Object.keys(bgBonus).length ? tx('（先移除上次的加值）', ' (the previous bonus is taken off first)') : '') });
+  function check() {
+    const v = abs.map(a => +sel[a].value).sort().join('');
+    ok.disabled = v !== '012' && v !== '111';
+  }
+  function apply() {
+    const next = Object.fromEntries(abs.map(a => [a, +sel[a].value]).filter(([, v]) => v));
+    const skipped = [];
+    for (const a of new Set([...Object.keys(bgBonus), ...Object.keys(next)])) {
+      const el = field(`${ABILITIES[ABBR.indexOf(a)]} score`), raw = rawOf(el).trim(), d = (next[a] || 0) - (bgBonus[a] || 0);
+      if (!d) continue;
+      if (/^\d+$/.test(raw)) setRaw(el, String(+raw + d)); else skipped.push(tx(ABIL_ZH[ABBR.indexOf(a)], ABILITIES[ABBR.indexOf(a)]));
+    }
+    bgBonus = next;
+    update();
+    if (skipped.length) R20U.toast(tx(`这些属性值不是数字，请手动加：${skipped.join('、')}`, `Not a plain number, add by hand: ${skipped.join(', ')}`));
+  }
+  check();
+  showPop(field('Background'), note, ...rows, row).classList.add('bg-pop');
 }
 
 function openBackgroundPicker() {
